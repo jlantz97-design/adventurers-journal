@@ -1,0 +1,23 @@
+{
+  "id": "./junior.html",
+  "name": "Mitt magiska äventyr",
+  "short_name": "Mitt äventyr",
+  "start_url": "./junior.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#183c31",
+  "theme_color": "#183c31",
+  "lang": "sv",
+  "icons": [
+    {
+      "src": "journal-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "journal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

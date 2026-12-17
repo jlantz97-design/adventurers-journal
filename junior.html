@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fn7CkWlKg3p8JnI0MiDXFat59E3brQJmY4TSqci0hZs=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183c31">
+<link rel="manifest" href="junior-manifest.json">
+<link rel="icon" href="journal-icon-192.png">
+<link rel="apple-touch-icon" href="journal-icon-192.png">
+<title>Mitt magiska äventyr</title>
+<style>
+:root{color-scheme:dark;--forest:#183c31;--card:#243d31;--paper:#f8ecd0;--gold:#efd28c;--muted:#c0d0b1;--line:#6e8357;--light:#374e3a;--nav:#102c25;--shadow:0 12px 30px #0003}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#47674c 0,#183c31 45%,#102a23 100%);color:var(--paper);font:17px/1.5 system-ui,sans-serif;min-height:100vh;padding:14px 14px max(90px,env(safe-area-inset-bottom))}
+main,header,#login,#message,#unlinked{max-width:780px;margin:auto}
+h1,h2,h3{font-family:Georgia,serif;color:var(--gold);line-height:1.15;margin:0 0 .65rem}
+h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+h2{font-size:1.6rem}h3{font-size:1.15rem}
+p{margin:.5rem 0}small,.muted{color:var(--muted)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 16px}
+.brand{font-family:Georgia,serif;color:var(--gold);font-size:1.05rem}
+header .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+button,input,textarea,select{font:inherit}
+button,a.button{border:1px solid #cfa969;border-radius:12px;background:#edd096;color:#20382b;font-weight:700;cursor:pointer;min-height:48px;padding:.65rem .85rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;text-align:center}
+button.secondary,a.secondary{background:#233e34;color:var(--paper);border-color:#8b9b70}
+button.small,a.small{font-size:.87rem;min-height:42px;padding:.35rem .65rem}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffe6a3;outline-offset:3px}
+label{display:grid;gap:4px;margin:.7rem 0;color:var(--gold);font-weight:600}
+input,select,textarea{width:100%;min-height:44px;background:#142e26;color:var(--paper);border:1px solid #789063;border-radius:10px;padding:.7rem;max-width:100%}
+textarea{min-height:93px;resize:vertical}
+.card,dialog{background:linear-gradient(145deg,#2c4939,#213a30);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.card.hero{position:relative;text-align:center;background:radial-gradient(ellipse at 50% 0,#6a8350 0,#294b37 70%);padding:22px;border:1px solid #b39c5f}
+.hero .emblem{font-size:3.5rem;line-height:1.1;margin:.3rem}
+.progress{height:13px;border-radius:99px;background:#102a23;overflow:hidden;border:1px solid #a48b56;margin:.7rem 0}
+.progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d9bc72,#ffe5a0)}
+.row,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.quest,.event,.note,.history-row{background:#142f27a0;border:1px solid #627e57;border-radius:13px;padding:12px;margin:9px 0}
+.quest{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.quest .symbol,.event .symbol{font-size:1.85rem;line-height:1.3}
+.quest .body{min-width:0}.quest strong,.event strong{display:block;font-size:1.075rem}
+.quest.done{border-color:#9bbf7c;background:#35573a}
+.quest button{width:100%;margin-top:8px}
+.status{color:#dfe9ba;font-weight:700}
+.count{font-size:.92rem;color:var(--gold)}
+.tag{display:inline-block;font-size:.85rem;padding:2px 9px;border-radius:20px;background:#3f573d;color:#e8eac6}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--nav);border-top:1px solid #9a8b5d;display:flex;justify-content:center;gap:4px;padding:7px 5px max(8px,env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--paper);border:0;border-radius:10px;flex:1;max-width:180px;flex-direction:column;gap:0;min-height:57px;font-size:.8rem;padding:.3rem .1rem}
+nav button.active{background:#405b42;color:#ffdf92}
+nav .nav-icon{font-size:1.5rem;line-height:1.2}
+#message{min-height:24px;color:#ffdf92;white-space:pre-wrap;font-size:.95rem}
+#message:empty{min-height:0}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}
+.month .weekday{text-align:center;color:#c5d5ba;font-size:.8rem;font-weight:bold}
+.day{background:#19362b;border:1px solid #627e57;color:var(--paper);min-height:46px;padding:3px;display:grid;place-items:center;gap:0;font-size:1rem}
+.day.selected{background:#f1d38b;color:#21382b}
+.day.today{outline:2px solid #c9ab63;outline-offset:-3px}
+.day .dots{font-size:.68rem;line-height:1;min-height:8px}
+.day.blank{visibility:hidden}
+.pet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:12px}
+.pet{padding:14px 8px;text-align:center;border:1px solid #8da268;border-radius:18px;background:radial-gradient(ellipse at 50% 20%,#657d4b,#284635)}
+.pet .animal{font-size:3.3rem;display:block;line-height:1.3}
+.egg{height:145px;width:108px;border-radius:53% 53% 47% 47% / 65% 65% 35% 35%;background:radial-gradient(circle at 30% 20%,#fff5ce,#dabc6c 48%,#8a693b);box-shadow:0 0 24px #e6d18054,inset -8px -12px 15px #523c3d40;margin:15px auto;display:grid;place-items:center;color:#7a5732;font-size:3rem}
+#reveal{text-align:center;background:#425a38;border:1px solid #e6ce83;border-radius:14px;padding:14px;margin:10px 0}
+#reveal .animal{font-size:4rem;animation:hatch-pop .55s ease-out}
+@keyframes hatch-pop{from{transform:scale(.3);opacity:.2}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+dialog{width:min(94vw,560px);max-height:90dvh;overflow-y:auto;color:var(--paper);margin:auto}
+dialog::backdrop{background:#061a14bb}
+dialog form .actions{margin-top:12px}
+#progressHistory{max-height:360px;overflow:auto}
+@media(min-width:660px){nav{left:50%;right:auto;width:min(760px,100%);transform:translateX(-50%);border-radius:18px 18px 0 0}}
+@media(max-width:400px){.grid2{grid-template-columns:1fr}.card{padding:14px}.day{min-height:43px}.brand{font-size:.9rem}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">✧ Mitt magiska äventyr</div>
+<div class="actions">
+<a id="backJournal" href="index.html" class="button secondary small" hidden>Journalen</a>
+<button id="refresh" class="secondary small" hidden>↻ Uppdatera</button>
+<button id="logout" class="secondary small" hidden>Logga ut</button>
+</div>
+</header>
+<div id="message" role="status" aria-live="polite"></div>
+<section id="login" class="card" hidden>
+<h1>Hej, äventyrare!</h1>
+<p>Logga in för att fortsätta ditt äventyr.</p>
+<form id="loginForm">
+<label>E-postadress<input id="email" type="email" autocomplete="username" required></label>
+<label>Lösenord<input id="password" type="password" autocomplete="current-password" required></label>
+<button type="submit">Logga in</button>
+</form>
+<p><a href="index.html" class="button secondary small">Till vuxenjournalen</a></p>
+</section>
+<section id="unlinked" class="card" hidden>
+<h2>Ingen barnprofil är kopplad ännu</h2>
+<p>Be en förälder att hjälpa dig, eller gå tillbaka till journalen.</p>
+<a href="index.html" class="button secondary">Till journalen</a>
+</section>
+<main id="app" hidden>
+<div id="guardianHeading" class="card" hidden>
+<h1>Föräldraläge</h1>
+<label>Äventyrare<select id="profileSelect"></select></label>
+</div>
+<section id="homePage" data-page="home">
+<div id="hero" class="card hero" hidden>
+<div aria-hidden="true" class="emblem">🏰</div>
+<h1 id="welcome"></h1>
+<p id="todayText"></p>
+<div class="row between"><strong id="level"></strong><strong id="xp"></strong></div>
+<div class="progress" role="progressbar" aria-label="Framsteg till nästa nivå" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="xpBar"></span></div>
+<small id="xpNext"></small>
+<p id="eggNotice"></p>
+</div>
+<div id="guardianQuestHeader" class="card" hidden>
+<div class="row between"><h2>Uppdrag</h2><button id="newQuest">＋ Nytt uppdrag</button></div>
+<p id="progressSummary"></p>
+</div>
+<div class="card" id="todayCard" hidden><h2>Idag</h2><div id="todayEvents"></div></div>
+<div class="card"><h2 id="questListHeading">Dina uppdrag</h2><div id="quests"></div></div>
+<div id="historyCard" class="card" hidden><h2>Slutförda uppdrag</h2><label>Visa period<select id="historyPeriod"><option value="7">Senaste 7 dagarna</option><option value="30">Senaste 30 dagarna</option><option value="all">Alla</option></select></label><div id="progressHistory"></div></div>
+</section>
+<section id="calendarPage" data-page="calendar" hidden>
+<div class="card">
+<div class="row between"><h1>Kalender</h1><button id="newEvent" hidden>＋ Ny händelse</button></div>
+<div class="row between"><button id="prevMonth" class="secondary small" aria-label="Föregående månad">‹</button><h2 id="monthTitle"></h2><button id="nextMonth" class="secondary small" aria-label="Nästa månad">›</button></div>
+<div class="month" id="calendarGrid"></div>
+<button class="secondary small" id="jumpToday">Idag</button>
+</div>
+<div class="card"><h2 id="selectedDateTitle"></h2><div id="dayEvents"></div></div>
+</section>
+<section id="petsPage" data-page="pets" hidden>
+<div class="card hero">
+<h1>Magiska djur</h1>
+<div id="eggArt" class="egg" aria-hidden="true">✧</div>
+<p id="eggCount"></p>
+<button id="hatch">Kläck ett ägg!</button>
+<div id="reveal" role="status" aria-live="polite" hidden></div>
+</div>
+<div class="card"><h2>Mina djur</h2><div id="pets" class="pet-grid"></div></div>
+</section>
+<section id="notesPage" data-page="notes" hidden>
+<div class="card">
+<div class="row between"><h1>Anteckningar</h1><button id="newNote">＋ Ny</button></div>
+<div id="notes"></div>
+</div>
+</section>
+</main>
+<nav id="nav" hidden aria-label="Meny">
+<button data-go="home" class="active"><span class="nav-icon" aria-hidden="true">⚔️</span><span id="homeNavLabel">Min dag</span></button>
+<button data-go="calendar"><span class="nav-icon" aria-hidden="true">📅</span>Kalender</button>
+<button data-go="pets" class="childOnly"><span class="nav-icon" aria-hidden="true">🐉</span>Djur</button>
+<button data-go="notes" class="childOnly"><span class="nav-icon" aria-hidden="true">📖</span>Anteckningar</button>
+</nav>
+<dialog id="questDialog">
+<h2 id="questDialogTitle">Nytt uppdrag</h2>
+<form id="questForm"><p data-dialog-status role="status" aria-live="polite"></p>
+<label>Uppdrag<input id="qTitle" maxlength="100" required></label>
+<label>Beskrivning<textarea id="qDesc" maxlength="500"></textarea></label>
+<div class="grid2"><label>Upprepning<select id="qRepeat"><option value="daily">Varje dag</option><option value="weekly">Varje vecka (mån–sön)</option><option value="once">En gång</option></select></label>
+<label>XP<input id="qXp" type="number" min="0" max="100" step="1" required></label>
+<label>Startdatum<input id="qStart" type="date" required></label><label>Bild<select id="qIcon"></select></label></div>
+<small>Veckouppdrag kan slutföras en gång per vecka. XP som redan tjänats in ändras inte vid redigering.</small>
+<div class="actions"><button type="submit">Spara uppdrag</button><button type="button" class="secondary" data-close="questDialog">Avbryt</button></div>
+</form>
+</dialog>
+<dialog id="eventDialog">
+<h2 id="eventDialogTitle">Ny kalenderhändelse</h2>
+<form id="eventForm"><p data-dialog-status role="status" aria-live="polite"></p>
+<label>Händelse<input id="eTitle" maxlength="100" required></label>
+<label>Beskrivning<textarea id="eDesc" maxlength="500"></textarea></label>
+<div class="grid2"><label>Från<input id="eStart" type="date" required></label><label>Till<input id="eEnd" type="date" required></label><label>Tid (valfritt)<input id="eTime" type="time"></label><label>Bild<select id="eIcon"></select></label></div>
+<div class="actions"><button type="submit">Spara händelse</button><button class="secondary" type="button" data-close="eventDialog">Avbryt</button></div>
+</form>
+</dialog>
+<dialog id="noteDialog">
+<h2 id="noteDialogTitle">Ny anteckning</h2>
+<form id="noteForm"><p data-dialog-status role="status" aria-live="polite"></p>
+<label>Rubrik<input id="nTitle" required maxlength="100"></label>
+<label>Min anteckning<textarea id="nBody" maxlength="4000"></textarea></label>
+<div class="actions"><button type="submit">Spara</button><button type="button" class="secondary" data-close="noteDialog">Avbryt</button></div>
+</form>
+</dialog>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+const db=createClient('https://agraqmhgqgaflgpfqnql.supabase.co','sb_publishable_DNG1rb_AHRbGwEs7CZN4PA_hFhcJiJt');
+const $=id=>document.getElementById(id);
+const iconDefs={star:['⭐','Stjärna'],sun:['☀️','Morgon'],moon:['🌙','Kväll'],book:['📚','Bok'],tooth:['🦷','Tandborstning'],bag:['🎒','Skola'],heart:['💚','Omtanke'],home:['🏠','Hemma'],leaf:['🌿','Natur'],sparkles:['✨','Magi']};
+const speciesDefs={dragon:['🐉','Drake'],fox:['🦊','Räv'],owl:['🦉','Uggla'],unicorn:['🦄','Enhörning'],wolf:['🐺','Varg'],cat:['🐱','Magisk katt'],butterfly:['🦋','Féfjäril'],turtle:['🐢','Sköldpadda']};
+const periods={daily:'Varje dag',weekly:'Varje vecka',once:'En gång'};
+let user=null,role=null,profile=null,profiles=[],quests=[],completions=[],events=[],pets=[],notes=[];
+let booted=false,busy=false,loading=false,version=0,editQuest=null,editEvent=null,editNote=null;
+const swedishDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit'});
+const today=()=>{const p=Object.fromEntries(swedishDate.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
+const dateObj=s=>new Date(s+'T12:00:00Z');
+const iso=d=>d.toISOString().slice(0,10);
+function shiftDate(s,n){const d=dateObj(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
+function monday(s){const d=dateObj(s);return shiftDate(s,-((d.getUTCDay()+6)%7))}
+const dateText=(s,options={weekday:'long',day:'numeric',month:'long'})=>dateObj(s).toLocaleDateString('sv-SE',{...options,timeZone:'UTC'});
+let month=today().slice(0,7),selectedDate=today(),page='home';
+const node=(tag,text,parent,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=String(text);if(className)n.className=className;if(parent)parent.append(n);return n};
+const button=(text,parent,callback,className='secondary small')=>{const b=node('button',text,parent,className);b.type='button';b.onclick=callback;return b};
+const icon=v=>iconDefs[v]?.[0]||'⭐';
+const safeError=e=>({ 'Sign in required':'Logga in igen.', 'Quest unavailable':'Det här uppdraget är inte tillgängligt längre.', 'Child profile required':'Äventyret är inte kopplat till ditt konto.', 'No egg available':'Du har redan kläckt dina tillgängliga ägg.', 'Invalid login credentials':'E-postadressen eller lösenordet stämmer inte.' }[e?.message]||'Något gick inte som planerat. Försök igen.');
+function check(result){if(result.error)throw result.error;return result.data}
+function notify(text=''){$('message').textContent=text;for(const e of document.querySelectorAll('[data-dialog-status]'))e.textContent=text}
+function clearPrivate(){
+ version++;user=null;role=null;profile=null;profiles=[];quests=[];completions=[];events=[];pets=[];notes=[];
+ $('app').hidden=true;$('nav').hidden=true;$('unlinked').hidden=true;$('backJournal').hidden=true;
+ $('refresh').hidden=true;$('logout').hidden=true;$('login').hidden=true;
+ $('profileSelect').replaceChildren();$('reveal').replaceChildren();$('reveal').hidden=true;
+ for(const id of ['quests','todayEvents','progressHistory','calendarGrid','dayEvents','pets','notes'])$(id).replaceChildren();
+ for(const id of ['welcome','todayText','level','xp','xpNext','eggNotice','progressSummary','eggCount','monthTitle','selectedDateTitle'])$(id).textContent='';
+ $('xpBar').style.width='0%';
+ for(const d of document.querySelectorAll('dialog[open]'))d.close();
+ for(const id of ['questForm','eventForm','noteForm'])$(id).reset();
+}
+function resetAccount(){clearPrivate();notify();location.reload()}
+function showPage(p){
+ if(!profile|| (role==='guardian'&&['pets','notes'].includes(p)))p='home';
+ page=p;document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==p);
+ document.querySelectorAll('[data-go]').forEach(x=>{x.classList.toggle('active',x.dataset.go===p);x.setAttribute('aria-current',x.dataset.go===p?'page':'false')});
+ window.scrollTo(0,0);
+}
+function usedPeriod(q,d=today(),rows=completions){
+ return rows.some(c=>c.quest_id===q.id&&(q.recurrence==='once'||(q.recurrence==='daily'&&c.completed_on===d)||(q.recurrence==='weekly'&&c.completed_on>=monday(d)&&c.completed_on<=shiftDate(monday(d),6))));
+}
+const totalXP=()=>completions.reduce((sum,c)=>sum+Number(c.xp),0);
+const eggsAvailable=()=>Math.max(0,1+Math.floor(totalXP()/100)-pets.length);
+function byDate(a,b){return a.start_on.localeCompare(b.start_on)||(a.start_time||'').localeCompare(b.start_time||'')||a.title.localeCompare(b.title,'sv')}
+const eventsOn=d=>events.filter(e=>e.start_on<=d&&e.end_on>=d).sort(byDate);
+async function readAll(table,cid){
+ let rows=[];
+ for(let i=0;;i+=500){
+  const block=check(await db.from(table).select('*').eq('child_id',cid).order('id',{ascending:true}).range(i,i+499));
+  rows.push(...block);if(block.length<500)return rows;
+ }
+}
+async function load(){
+ if(!profile||!user||loading)return;
+ loading=true;
+ const token=++version,cid=profile.child_id,uid=user.id,localRole=role;
+ try{
+  // Recheck the link each time. The server RLS policies are the actual access boundary.
+  const link=check(await db.from('junior_profiles').select('child_id,guardian_id,display_name').eq('child_id',cid).maybeSingle());
+  if(token!==version||!user||user.id!==uid)return;
+  if(!link|| (localRole==='child'?link.child_id!==uid:link.guardian_id!==uid)){clearPrivate();$('logout').hidden=false;$('unlinked').hidden=false;return}
+  const [q,c,e,p,n]=await Promise.all([readAll('junior_quests',cid),readAll('junior_completions',cid),readAll('junior_calendar',cid),localRole==='child'?readAll('junior_pets',cid):[],localRole==='child'?readAll('junior_notes',cid):[]]);
+  if(token!==version||!user||user.id!==uid||profile?.child_id!==cid)return;
+  profile=link;quests=q;completions=c;events=e;pets=p;notes=n;render();
+ }catch(e){if(token===version){notify(safeError(e));$('refresh').hidden=false}}
+ finally{loading=false}
+}
+function render(){
+ if(!profile)return;
+ const d=today(),isChild=role==='child';
+ $('app').hidden=false;$('nav').hidden=false;
+ $('guardianHeading').hidden=isChild;$('hero').hidden=!isChild;$('guardianQuestHeader').hidden=isChild;
+ $('todayCard').hidden=!isChild;$('historyCard').hidden=isChild;$('newEvent').hidden=isChild;
+ $('homeNavLabel').textContent=isChild?'Min dag':'Uppdrag';$('questListHeading').textContent=isChild?'Dina uppdrag':'Tilldelade uppdrag';
+ $('backJournal').hidden=isChild;
+ document.querySelectorAll('.childOnly').forEach(e=>e.hidden=!isChild);
+ if(isChild){
+  $('welcome').textContent='Hej '+profile.display_name+'!';
+  $('todayText').textContent=dateText(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const xp=totalXP(),progress=xp%100;
+  $('xp').textContent=xp+' XP';$('level').textContent='Nivå '+(1+Math.floor(xp/100));
+  $('xpBar').style.width=progress+'%';$('xpBar').parentElement.setAttribute('aria-valuenow',String(progress));
+  $('xpNext').textContent=progress+' av 100 XP till nästa nivå';
+  $('eggNotice').replaceChildren();
+  if(eggsAvailable()>0)button('🥚 Ditt magiska ägg väntar!', $('eggNotice'),()=>showPage('pets'));
+  renderEvents($('todayEvents'),eventsOn(d),false);
+  renderPets();renderNotes();
+ }else{
+  const available=quests.filter(q=>q.active&&q.start_on<=d),done=available.filter(q=>usedPeriod(q,d)).length;
+  $('progressSummary').textContent=done+' av '+available.length+' tillgängliga uppdrag klara just nu. Totalt '+totalXP()+' XP.';
+  renderHistory();
+ }
+ renderQuests();renderCalendar();
+}
+function renderQuests(){
+ const out=$('quests');out.replaceChildren();
+ const d=today(),isChild=role==='child';
+ for(const group of ['daily','weekly','once','future','paused']){
+  let list=quests.filter(q=>group==='paused'?!q.active:group==='future'?q.active&&q.start_on>d:q.active&&q.start_on<=d&&q.recurrence===group);
+  if(isChild&&group==='paused')continue;
+  if(!list.length)continue;
+  list.sort((a,b)=>Number(usedPeriod(a,d))-Number(usedPeriod(b,d))||a.title.localeCompare(b.title,'sv'));
+  node('h3',{daily:'Varje dag',weekly:'Den här veckan',once:'Engångsuppdrag',future:'Kommande',paused:'Pausade'}[group],out);
+  for(const q of list){
+   const done=usedPeriod(q,d),c=node('article',null,out,'quest'+(done?' done':''));
+   node('span',icon(q.icon),c,'symbol').setAttribute('aria-hidden','true');
+   const body=node('div',null,c,'body');
+   node('strong',q.title,body);
+   if(q.description)node('p',q.description,body,'muted');
+   node('div',q.xp+' XP · '+periods[q.recurrence],body,'count');
+   node('div',!q.active?'Pausat':q.start_on>d?'Startar '+dateText(q.start_on):done?'✓ Klart!':'Redo för äventyr',body,'status');
+   if(isChild&&!done&&q.active&&q.start_on<=d)button('✓ Jag är klar!',body,()=>completeQuest(q.id),'');
+   if(!isChild){const a=node('div',null,body,'actions');button('Redigera',a,()=>openQuest(q));button(q.active?'Pausa':'Återuppta',a,()=>toggleQuest(q));}
+  }
+ }
+ if(!out.children.length)node('p',isChild?'Här kommer dina uppdrag att dyka upp.':'Inga uppdrag ännu. Skapa ett när du vill.',out,'muted');
+}
+function renderHistory(){
+ const out=$('progressHistory');out.replaceChildren();
+ const val=$('historyPeriod').value,d=today(),from=val==='all'?'0001-01-01':shiftDate(d,1-Number(val));
+ const items=completions.filter(c=>c.completed_on>=from).sort((a,b)=>b.completed_at.localeCompare(a.completed_at));
+ if(!items.length){node('p','Inga slutförda uppdrag under den valda perioden.',out,'muted');return}
+ for(const c of items){const row=node('div',null,out,'history-row');node('strong',c.quest_title,row);node('div',dateText(c.completed_on,{day:'numeric',month:'long',year:'numeric'})+' · +'+c.xp+' XP',row,'muted')}
+}
+function renderEvents(out,arr,editable){
+ out.replaceChildren();
+ if(!arr.length){node('p','Ingenting inplanerat.',out,'muted');return}
+ for(const e of arr){
+  const card=node('article',null,out,'event');
+  node('strong',icon(e.icon)+' '+e.title,card);
+  const range=e.start_on===e.end_on?dateText(e.start_on):dateText(e.start_on,{day:'numeric',month:'long'})+' – '+dateText(e.end_on,{day:'numeric',month:'long'});
+  node('div',(e.start_time?e.start_time.slice(0,5)+' · ':'')+range,card,'muted');
+  if(e.description)node('p',e.description,card);
+  if(editable){const a=node('div',null,card,'actions');button('Redigera',a,()=>openEvent(e));button('Radera',a,()=>deleteEvent(e));}
+ }
+}
+function renderCalendar(){
+ const out=$('calendarGrid');out.replaceChildren();
+ const first=month+'-01',base=dateObj(first);
+ $('monthTitle').textContent=dateText(first,{month:'long',year:'numeric'});
+ for(const w of ['Mån','Tis','Ons','Tor','Fre','Lör','Sön'])node('span',w,out,'weekday');
+ const offset=(base.getUTCDay()+6)%7;
+ for(let i=0;i<offset;i++)node('span','',out,'day blank');
+ const next=new Date(base);next.setUTCMonth(next.getUTCMonth()+1);const days=Math.round((next-base)/86400000);
+ for(let i=0;i<days;i++){
+  const dt=shiftDate(first,i),count=eventsOn(dt).length;
+  const cell=button('',out,()=>{selectedDate=dt;renderCalendar()},'day'+(dt===selectedDate?' selected':'')+(dt===today()?' today':''));
+  node('span',i+1,cell);node('span',count?'●'+(count>1?count:''):'',cell,'dots');
+  cell.setAttribute('aria-label',dateText(dt,{weekday:'long',day:'numeric',month:'long'})+(count?', '+count+' händelser':''));
+  cell.setAttribute('aria-pressed',String(dt===selectedDate));
+ }
+ $('selectedDateTitle').textContent=dateText(selectedDate,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ renderEvents($('dayEvents'),eventsOn(selectedDate),role==='guardian');
+}
+function renderPets(){
+ const count=eggsAvailable();
+ $('eggCount').textContent=count?count+' magisk'+(count===1?'t ägg väntar!':'a ägg väntar!'):'Nästa ägg väntar när du når en ny nivå. Ta det i din egen takt.';
+ $('hatch').disabled=count<=0||busy;
+ $('eggArt').hidden=count<=0;
+ const out=$('pets');out.replaceChildren();
+ for(const p of [...pets].sort((a,b)=>b.hatched_at.localeCompare(a.hatched_at))){
+  const s=speciesDefs[p.species]||['✨','Magiskt djur'],card=node('article',null,out,'pet');
+  node('span',s[0],card,'animal');node('strong',s[1],card);
+ }
+ if(!pets.length)node('p','Här kommer dina djur att bo.',out,'muted');
+}
+function renderNotes(){
+ const out=$('notes');out.replaceChildren();
+ for(const n of [...notes].sort((a,b)=>b.created_at.localeCompare(a.created_at))){
+  const card=node('article',null,out,'note');node('strong',n.title,card);const p=node('p',n.body,card);p.style.whiteSpace='pre-wrap';
+  const a=node('div',null,card,'actions');button('Redigera',a,()=>openNote(n));button('Radera',a,()=>deleteNote(n));
+ }
+ if(!notes.length)node('p','Skriv eller spara något som du vill minnas här.',out,'muted');
+}
+function actionAllowed(r){return user&&profile&&role===r&&!busy&&!loading}
+async function action(r,fn){
+ if(!actionAllowed(r))return;
+ busy=true;notify('Sparar…');
+ try{const message=await fn();notify(message||'');await load()}catch(e){notify(safeError(e))}
+ finally{busy=false;if(role==='child'&&profile)renderPets()}
+}
+async function completeQuest(id){
+ await action('child',async()=>{
+  const result=check(await db.rpc('junior_complete_quest',{p_quest:id}));
+  return result.already_done?'Uppdraget var redan klart!':'Bra jobbat!'+(result.earned_xp?' +'+result.earned_xp+' XP':'');
+  // Selected quest completion is entirely server-controlled.
+ });
+}
+function openQuest(q=null){
+ if(!actionAllowed('guardian'))return;
+ notify('');editQuest=q;$('questDialogTitle').textContent=q?'Redigera uppdrag':'Nytt uppdrag';
+ $('qTitle').value=q?.title||'';$('qDesc').value=q?.description||'';$('qRepeat').value=q?.recurrence||'daily';$('qXp').value=q?.xp??10;$('qStart').value=q?.start_on||today();$('qIcon').value=q?.icon||'star';
+ $('questDialog').showModal();
+}
+async function toggleQuest(q){
+ if(!actionAllowed('guardian'))return;
+ await action('guardian',async()=>{check(await db.from('junior_quests').update({active:!q.active}).eq('id',q.id).eq('child_id',profile.child_id).select('id').single())});
+}
+$('questForm').onsubmit=e=>{
+ e.preventDefault();if(!actionAllowed('guardian'))return;
+ const title=$('qTitle').value.trim(),xp=Number($('qXp').value);
+ if(!title||!Number.isInteger(xp)||xp<0||xp>100){notify('Ange ett namn och XP mellan 0 och 100.');return}
+ const payload={title,description:$('qDesc').value,recurrence:$('qRepeat').value,xp,icon:$('qIcon').value,start_on:$('qStart').value};
+ action('guardian',async()=>{
+  if(editQuest)check(await db.from('junior_quests').update(payload).eq('id',editQuest.id).eq('child_id',profile.child_id).select('id').single());
+  else check(await db.from('junior_quests').insert({...payload,child_id:profile.child_id,active:true}).select('id').single());
+  $('questDialog').close();
+ });
+};
+function openEvent(e=null){
+ if(!actionAllowed('guardian'))return;
+ notify('');editEvent=e;$('eventDialogTitle').textContent=e?'Redigera händelse':'Ny händelse';
+ $('eTitle').value=e?.title||'';$('eDesc').value=e?.description||'';$('eStart').value=e?.start_on||selectedDate;$('eEnd').value=e?.end_on||selectedDate;$('eTime').value=e?.start_time?.slice(0,5)||'';$('eIcon').value=e?.icon||'star';
+ $('eventDialog').showModal();
+}
+$('eStart').onchange=()=>{if($('eEnd').value<$('eStart').value)$('eEnd').value=$('eStart').value};
+$('eventForm').onsubmit=e=>{
+ e.preventDefault();if(!actionAllowed('guardian'))return;
+ const title=$('eTitle').value.trim(),start_on=$('eStart').value,end_on=$('eEnd').value;
+ if(!title||end_on<start_on){notify('Ange ett namn och kontrollera datumen.');return}
+ const payload={title,description:$('eDesc').value,start_on,end_on,start_time:$('eTime').value||null,icon:$('eIcon').value};
+ action('guardian',async()=>{
+  if(editEvent)check(await db.from('junior_calendar').update(payload).eq('id',editEvent.id).eq('child_id',profile.child_id).select('id').single());
+  else check(await db.from('junior_calendar').insert({...payload,child_id:profile.child_id}).select('id').single());
+  selectedDate=start_on;month=start_on.slice(0,7);$('eventDialog').close();
+ });
+};
+function deleteEvent(e){if(!actionAllowed('guardian')||!confirm('Radera kalenderhändelsen '+e.title+'?'))return;action('guardian',async()=>{check(await db.from('junior_calendar').delete().eq('id',e.id).eq('child_id',profile.child_id).select('id').single())})}
+function openNote(n=null){
+ if(!actionAllowed('child'))return;
+ notify('');editNote=n;$('noteDialogTitle').textContent=n?'Redigera anteckning':'Ny anteckning';$('nTitle').value=n?.title||'';$('nBody').value=n?.body||'';$('noteDialog').showModal();
+}
+$('noteForm').onsubmit=e=>{
+ e.preventDefault();if(!actionAllowed('child'))return;
+ const title=$('nTitle').value.trim();if(!title){notify('Skriv en rubrik.');return}
+ const payload={title,body:$('nBody').value};
+ action('child',async()=>{
+  if(editNote)check(await db.from('junior_notes').update(payload).eq('child_id',profile.child_id).eq('id',editNote.id).select('id').single());
+  else check(await db.from('junior_notes').insert({...payload,child_id:profile.child_id}).select('id').single());
+  $('noteDialog').close();
+ });
+};
+function deleteNote(n){if(!actionAllowed('child')||!confirm('Radera anteckningen '+n.title+'?'))return;action('child',async()=>{check(await db.from('junior_notes').delete().eq('id',n.id).eq('child_id',profile.child_id).select('id').single())})}
+$('hatch').onclick=()=>action('child',async()=>{
+ const p=check(await db.rpc('junior_hatch_egg'));
+ const s=speciesDefs[p.species]||['✨','Magiskt djur'],out=$('reveal');out.replaceChildren();out.hidden=false;node('div',s[0],out,'animal');node('strong','Du kläckte en '+s[1].toLowerCase()+'!',out);
+});
+for(const id of ['qIcon','eIcon'])for(const [v,a] of Object.entries(iconDefs)){const opt=node('option',a.join(' '),$(id));opt.value=v}
+$('newQuest').onclick=()=>openQuest();$('newEvent').onclick=()=>openEvent();$('newNote').onclick=()=>openNote();
+$('historyPeriod').onchange=renderHistory;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(!busy)$(b.dataset.close).close()});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
+function moveMonth(n){const d=dateObj(month+'-01');d.setUTCMonth(d.getUTCMonth()+n);month=iso(d).slice(0,7);selectedDate=month+'-01';renderCalendar()}
+$('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);$('jumpToday').onclick=()=>{selectedDate=today();month=selectedDate.slice(0,7);renderCalendar()};
+$('profileSelect').onchange=async()=>{
+ if(busy||loading){$('profileSelect').value=profile.child_id;return}
+ const next=profiles.find(p=>p.child_id===$('profileSelect').value);if(!next)return;
+ $('app').hidden=true;profile=next;quests=[];completions=[];events=[];pets=[];notes=[];await load();
+};
+$('refresh').onclick=()=>{if(!busy&&!document.querySelector('dialog[open]'))load()};
+function refreshOnReturn(){if(profile&&!busy&&!loading&&!document.hidden&&!document.querySelector('dialog[open]'))load()}
+document.addEventListener('visibilitychange',refreshOnReturn);
+window.addEventListener('focus',refreshOnReturn);
+setInterval(refreshOnReturn,30000);
+window.addEventListener('pageshow',e=>{if(e.persisted)resetAccount()});
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;busy=true;notify('Loggar in…');
+ try{check(await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}));resetAccount()}catch(err){notify(safeError(err))}finally{$('password').value='';busy=false}
+};
+$('logout').onclick=async()=>{if(busy)return;busy=true;clearPrivate();notify('Loggar ut…');try{check(await db.auth.signOut({scope:'local'}));location.reload()}catch(err){notify(safeError(err));$('logout').hidden=false}finally{busy=false}};
+db.auth.onAuthStateChange((_event,s)=>{if(booted&&s?.user?.id!==(user?.id||undefined))resetAccount()});
+async function boot(){
+ try{
+  const s=check(await db.auth.getSession()).session;
+  if(!s){$('login').hidden=false;booted=true;return}
+  const verified=check(await db.auth.getUser()).user,latest=check(await db.auth.getSession()).session;
+  if(!latest||latest.user.id!==verified.id){resetAccount();return}
+  user=verified;booted=true;$('logout').hidden=false;
+  profiles=check(await db.from('junior_profiles').select('child_id,guardian_id,display_name'));
+  // An admin-created link cannot have both roles; defensively favour child-only.
+  const child=profiles.find(p=>p.child_id===user.id);
+  if(child){role='child';profile=child;}
+  else {
+   role='guardian';profiles=profiles.filter(p=>p.guardian_id===user.id);
+   if(!profiles.length){$('unlinked').hidden=false;return}
+   profile=profiles[0];
+   for(const p of profiles){const opt=node('option',p.display_name,$('profileSelect'));opt.value=p.child_id}
+  }
+  $('refresh').hidden=false;showPage('home');await load();
+ }catch(e){notify(safeError(e));if(!user)$('login').hidden=false}
+}
+boot();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+</script>
+</body>
+</html>
