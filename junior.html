@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9ys7NlN96h9fo2f8ricnBT5UbU5H7XxtshXFDUTIxMU=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BaplNsIjf++lb23vL5eN0aWqQS6xx2Ndz5E0HkljBHk=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#183c31">
@@ -111,6 +111,18 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 .routine-tabs button{min-width:64px}
 @media(max-width:370px){.pet-grid{grid-template-columns:1fr 1fr;gap:7px}.pet{padding:7px}.pet button{font-size:.76rem}}
 @media(prefers-reduced-motion:reduce){.egg-art.hatching,.asset-art.pet-bounce,#reveal .asset-art{animation:none!important}}
+.raven-home{display:flex;justify-content:center;margin:10px 0}.raven-home button{width:100%;background:#3e5341;color:#ffe4a3;border-color:#a59261}
+.raven-badge{font-size:.72rem;border-radius:20px;padding:0 6px;background:#edd096;color:#20382b;line-height:1.4;font-weight:800}
+.raven-card{background:linear-gradient(145deg,#344d3e,#263c38);border-color:#9c9065}
+.raven-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.raven-quick button{min-height:54px;font-size:.95rem;background:#3e5341;color:#f8ecd0;border-color:#84916c}
+.raven-quick button span{font-size:1.25rem}.raven-send{display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.raven-list{display:grid;gap:9px}.raven-entry{padding:10px 12px;border-radius:14px;border:1px solid #718363;background:#18392d;overflow-wrap:anywhere;white-space:pre-wrap}
+.raven-entry.sent{margin-left:11%;background:#3e573e}.raven-entry.incoming{margin-right:11%}.raven-entry.unread{border-color:#efd28c;border-left:4px solid #efd28c}.raven-entry p{margin:4px 0;white-space:pre-wrap}.raven-entry small{display:block;font-size:.75rem}.raven-entry button{margin-top:5px}
+.raven-check{display:flex;flex-direction:row;align-items:center;gap:9px;color:var(--paper)}.raven-check input{width:20px;min-height:20px;accent-color:#edd096}
+.raven-nav{position:relative}nav button{min-width:0}nav .raven-nav .nav-icon{font-size:1.5rem}.raven-badge[hidden]{display:none}
+.raven-status{margin:0 0 8px;color:#ffdf92;font-size:.9rem}.raven-status:empty{display:none}
+@media(max-width:380px){nav button{font-size:.69rem}.raven-quick button{font-size:.86rem}}
 </style>
 </head>
 <body>
@@ -142,7 +154,7 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <div id="guardianHeading" class="card" hidden>
 <h1>Föräldraläge</h1>
 <label>Äventyrare<select id="profileSelect"></select></label>
-<div class="row between"><small id="routineSummary"></small><button class="secondary small" id="editRoutine">⚙️ Schema</button></div>
+<div class="row between"><small id="routineSummary"></small><button class="secondary small" id="editRoutine">⚙️ Schema</button><button class="secondary small" id="ravenSettingsButton">🔔 Aviseringar</button></div>
 </div>
 <section id="homePage" data-page="home">
 <div id="hero" class="card hero" hidden>
@@ -155,6 +167,7 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <small id="xpNext"></small>
 <p id="eggNotice"></p>
 </div>
+<div class="raven-home" id="ravenHome" hidden><button id="ravenHomeButton" type="button">📬 Brev och påminnelser</button></div><div id="ravenLive" class="raven-status" role="status" aria-live="polite"></div>
 <div id="guardianQuestHeader" class="card" hidden>
 <div class="row between"><h2>Uppdrag</h2><button id="newQuest">＋ Nytt uppdrag</button></div>
 <p id="progressSummary"></p>
@@ -196,11 +209,22 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <div id="notes"></div>
 </div>
 </section>
+<section id="ravenPage" data-page="raven" hidden>
+<div class="card raven-card"><div class="row between"><h1>🪶 Korpposten</h1><button type="button" class="secondary small" id="ravenRefresh">↻ Uppdatera</button></div>
+<p id="ravenAddress" class="muted"></p><p id="ravenConnection" role="status" class="raven-status"></p>
+<div class="raven-quick" id="ravenQuick" aria-label="Snabbmeddelanden"></div>
+<form id="ravenSendForm"><label>Skriv ett brev<textarea id="ravenBody" rows="2" maxlength="500" required placeholder="Skriv här…"></textarea></label><div class="raven-send"><button id="ravenSend" type="submit">✉️ Skicka</button></div></form>
+</div>
+<div class="card"><div class="row between"><h2>Påminnelser</h2><button class="secondary small" id="ravenReadAll">Markera allt som läst</button></div><div id="ravenAlerts" class="raven-list"></div></div>
+<div class="card"><h2>Brev</h2><div id="ravenMessages" class="raven-list"></div><button id="ravenMore" class="secondary small" hidden>Visa äldre brev</button></div>
+<div class="card"><button class="secondary small" id="ravenDevice" type="button">🔔 Enhetsaviseringar</button><p class="muted" id="ravenDeviceStatus"></p><small>Aviseringar medan Junior är öppet. Inkorgen sparas även när du stänger appen. Ingen bakgrundspush i denna version. Inte för akuta meddelanden.</small></div>
+</section>
 </main>
 <nav id="nav" hidden aria-label="Meny">
 <button data-go="home" class="active"><span class="nav-icon" aria-hidden="true">⚔️</span><span id="homeNavLabel">Min dag</span></button>
 <button data-go="calendar"><span class="nav-icon" aria-hidden="true">📅</span>Kalender</button>
 <button data-go="pets" class="childOnly"><span class="nav-icon" aria-hidden="true">🐉</span>Djur</button>
+<button data-go="raven" class="raven-nav"><span class="nav-icon" aria-hidden="true">🪶</span><span>Brev <span id="ravenBadge" class="raven-badge" hidden></span></span></button>
 <button data-go="notes" class="childOnly"><span class="nav-icon" aria-hidden="true">📖</span>Anteckningar</button>
 </nav>
 <dialog id="questDialog">
@@ -223,7 +247,7 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 
 <label>XP<input id="qXp" type="number" min="0" max="100" step="1" required></label>
 <label>Startdatum<input id="qStart" type="date" required></label><label>Bild<select id="qIcon"></select></label></div>
-<small>Ordning: 1 visas först, 0 betyder valfri ordning. Intjänad XP behålls när du redigerar.</small>
+<label>Påminnelsetid (valfritt)<input id="qReminder" type="time" step="60"></label><small>Påminner på planerade dagar om uppdraget inte redan är klart. Ordning: 1 visas först, 0 betyder valfri ordning. Intjänad XP behålls när du redigerar.</small>
 <div class="actions"><button type="submit">Spara uppdrag</button><button type="button" class="secondary" data-close="questDialog">Avbryt</button></div>
 </form>
 </dialog>
@@ -241,9 +265,25 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <label>Händelse<input id="eTitle" maxlength="100" required></label>
 <label>Beskrivning<textarea id="eDesc" maxlength="500"></textarea></label>
 <div class="grid2"><label>Från<input id="eStart" type="date" required></label><label>Till<input id="eEnd" type="date" required></label><label>Tid (valfritt)<input id="eTime" type="time"></label><label>Bild<select id="eIcon"></select></label></div>
+<label>Påminnelse<select id="eReminder"><option value="">Ingen</option><option value="0">När det börjar</option><option value="10">10 minuter innan</option><option value="15">15 minuter innan</option><option value="30">30 minuter innan</option><option value="60">1 timme innan</option></select></label>
+<small>Påminnelsen gäller första dagen. Heldagshändelser utgår från kl. 08:00.</small>
 <div class="actions"><button type="submit">Spara händelse</button><button class="secondary" type="button" data-close="eventDialog">Avbryt</button></div>
 </form>
 </dialog>
+<dialog id="ravenSettingsDialog"><h2>Aviseringar och tysta timmar</h2>
+<form id="ravenSettingsForm"><p data-dialog-status role="status" aria-live="polite"></p>
+<h3>Föräldraaviseringar</h3>
+<label class="raven-check"><input type="checkbox" id="rCompletion"> Slutförda uppdrag</label>
+<label class="raven-check"><input type="checkbox" id="rGuardianCalendar"> Kalenderpåminnelser</label>
+<h3>Barnets påminnelser</h3>
+<label class="raven-check"><input type="checkbox" id="rChildQuests"> Uppdrag med påminnelsetid</label>
+<label class="raven-check"><input type="checkbox" id="rChildCalendar"> Kalenderpåminnelser</label>
+<h3>Tysta timmar</h3><small>Inkorgen uppdateras även då, men inga nya pling eller popupaviseringar. Tider i svensk tid. Samma start och slut betyder tyst hela dygnet.</small>
+<label class="raven-check"><input type="checkbox" id="rQuietChild"> Tyst för barnet</label>
+<div class="grid2"><label>Från<input type="time" id="rChildFrom" required></label><label>Till<input type="time" id="rChildTo" required></label></div>
+<label class="raven-check"><input type="checkbox" id="rQuietGuardian"> Tyst för föräldern</label>
+<div class="grid2"><label>Från<input type="time" id="rGuardianFrom" required></label><label>Till<input type="time" id="rGuardianTo" required></label></div>
+<div class="actions"><button type="submit">Spara</button><button class="secondary" type="button" data-close="ravenSettingsDialog">Avbryt</button></div></form></dialog>
 <dialog id="petNameDialog">
 <h2>Döp din följeslagare</h2>
 <form id="petNameForm"><p data-dialog-status role="status" aria-live="polite"></p>
@@ -302,6 +342,8 @@ function questOrder(a,b){return ((a.sort_order||1000)-(b.sort_order||1000))||a.t
 
 let user=null,role=null,profile=null,profiles=[],quests=[],completions=[],events=[],pets=[],notes=[];
 let booted=false,busy=false,loading=false,version=0,editQuest=null,editEvent=null,editNote=null;
+const ravenFields='child_id,guardian_id,display_name,routine_switch,raven_completion_alerts,raven_guardian_calendar,raven_child_calendar,raven_child_quests,raven_quiet_child,raven_quiet_child_from,raven_quiet_child_to,raven_quiet_guardian,raven_quiet_guardian_from,raven_quiet_guardian_to';
+let ravenMail=[],ravenSeen=new Set(),ravenReady=false,ravenHealthy=false,ravenLimit=50;
 const swedishDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit'});
 const today=()=>{const p=Object.fromEntries(swedishDate.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const dateObj=s=>new Date(s+'T12:00:00Z');
@@ -313,10 +355,11 @@ let month=today().slice(0,7),selectedDate=today(),page='home';
 const node=(tag,text,parent,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=String(text);if(className)n.className=className;if(parent)parent.append(n);return n};
 const button=(text,parent,callback,className='secondary small')=>{const b=node('button',text,parent,className);b.type='button';b.onclick=callback;return b};
 const icon=v=>iconDefs[v]?.[0]||'⭐';
-const safeError=e=>({ 'Sign in required':'Logga in igen.', 'Quest unavailable':'Det här uppdraget är inte tillgängligt längre.', 'Quest not scheduled today':'Det här uppdraget är planerat en annan dag.', 'Child profile required':'Äventyret är inte kopplat till ditt konto.', 'No egg available':'Du har redan kläckt dina tillgängliga ägg.', 'Animal unavailable':'Det här djuret är inte tillgängligt.', 'Pet name too long':'Namnet får ha högst 40 tecken.', 'Invalid login credentials':'E-postadressen eller lösenordet stämmer inte.' }[e?.message]||'Något gick inte som planerat. Försök igen.');
+const safeError=e=>({ 'Sign in required':'Logga in igen.', 'Quest unavailable':'Det här uppdraget är inte tillgängligt längre.', 'Quest not scheduled today':'Det här uppdraget är planerat en annan dag.', 'Child profile required':'Äventyret är inte kopplat till ditt konto.', 'No egg available':'Du har redan kläckt dina tillgängliga ägg.', 'Animal unavailable':'Det här djuret är inte tillgängligt.', 'Pet name too long':'Namnet får ha högst 40 tecken.', 'Raven unavailable':'Korpposten är inte tillgänglig för ditt konto.', 'Invalid raven message':'Skriv ett meddelande med högst 500 tecken.', 'Too many raven messages':'Vänta lite innan du skickar fler brev.', 'Invalid login credentials':'E-postadressen eller lösenordet stämmer inte.' }[e?.message]||'Något gick inte som planerat. Försök igen.');
 function check(result){if(result.error)throw result.error;return result.data}
 function notify(text=''){$('message').textContent=text;for(const e of document.querySelectorAll('[data-dialog-status]'))e.textContent=text}
 function clearPrivate(){
+ clearRaven();
  version++;user=null;role=null;profile=null;profiles=[];quests=[];completions=[];events=[];pets=[];notes=[];routineView='auto';autoContext='';editPet=null;
  $('app').hidden=true;$('nav').hidden=true;$('unlinked').hidden=true;$('backJournal').hidden=true;
  $('refresh').hidden=true;$('logout').hidden=true;$('login').hidden=true;
@@ -325,7 +368,7 @@ function clearPrivate(){
  for(const id of ['welcome','todayText','level','xp','xpNext','eggNotice','progressSummary','eggCount','monthTitle','selectedDateTitle','routineSummary','animalCount','vehicleCount','eggType'])$(id).textContent='';
  $('xpBar').style.width='0%';
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
- for(const id of ['questForm','eventForm','noteForm','routineForm','petNameForm'])$(id).reset();
+ for(const id of ['questForm','eventForm','noteForm','routineForm','petNameForm','ravenSettingsForm','ravenSendForm'])$(id).reset();
 }
 function resetAccount(){clearPrivate();notify();location.reload()}
 function showPage(p){
@@ -354,12 +397,14 @@ async function load(){
  const token=++version,cid=profile.child_id,uid=user.id,localRole=role;
  try{
   // Recheck the link each time. The server RLS policies are the actual access boundary.
-  const link=check(await db.from('junior_profiles').select('child_id,guardian_id,display_name,routine_switch').eq('child_id',cid).maybeSingle());
+  const link=check(await db.from('junior_profiles').select(ravenFields).eq('child_id',cid).maybeSingle());
   if(token!==version||!user||user.id!==uid)return;
   if(!link|| (localRole==='child'?link.child_id!==uid:link.guardian_id!==uid)){clearPrivate();$('logout').hidden=false;$('unlinked').hidden=false;return}
   const [q,c,e,p,n]=await Promise.all([readAll('junior_quests',cid),readAll('junior_completions',cid),readAll('junior_calendar',cid),localRole==='child'?readAll('junior_pets',cid):[],localRole==='child'?readAll('junior_notes',cid):[]]);
   if(token!==version||!user||user.id!==uid||profile?.child_id!==cid)return;
+  if(profile.guardian_id!==link.guardian_id)clearRaven();
   profile=link;quests=q;completions=c;events=e;pets=p;notes=n;render();
+  await refreshRaven(token,uid,cid);
  }catch(e){if(token===version){notify(safeError(e));$('refresh').hidden=false}}
  finally{loading=false}
 }
@@ -389,7 +434,7 @@ function render(){
   $('progressSummary').textContent=done+' av '+available.length+' tillgängliga uppdrag klara just nu. Totalt '+totalXP()+' XP.';
   renderHistory();
  }
- renderQuests();renderCalendar();
+ renderQuests();renderCalendar();renderRaven();
 }
 function drawQuest(q,out,d,isChild){
  const done=usedPeriod(q,d),c=node('article',null,out,'quest'+(done?' done':''));
@@ -397,6 +442,7 @@ function drawQuest(q,out,d,isChild){
  const body=node('div',null,c,'body');
  node('strong',q.title,body);
  if(q.description)node('p',q.description,body,'muted');
+ if(q.reminder_time)node('small','🔔 '+q.reminder_time.slice(0,5),body);
  node('div',q.xp+' XP'+(isChild?'':' · '+recurrenceLabel(q)+' · '+routines[q.routine||'any']),body,'count');
  node('div',!q.active?'Pausat':q.start_on>d?'Startar '+dateText(q.start_on):done?'✓ Klart!':!scheduled(q,d)?'Inte planerat idag':'Redo för äventyr',body,'status');
  if(isChild&&!done&&scheduled(q,d))button('✓ Jag är klar!',body,()=>completeQuest(q.id),'');
@@ -449,6 +495,7 @@ function renderEvents(out,arr,editable){
   const range=e.start_on===e.end_on?dateText(e.start_on):dateText(e.start_on,{day:'numeric',month:'long'})+' – '+dateText(e.end_on,{day:'numeric',month:'long'});
   node('div',(e.start_time?e.start_time.slice(0,5)+' · ':'')+range,card,'muted');
   if(e.description)node('p',e.description,card);
+  if(e.reminder_minutes!=null)node('small','🔔 '+(e.reminder_minutes===0?'Vid start':e.reminder_minutes+' min innan'),card);
   if(editable){const a=node('div',null,card,'actions');button('Redigera',a,()=>openEvent(e));button('Radera',a,()=>deleteEvent(e));}
  }
 }
@@ -580,7 +627,7 @@ async function action(r,fn){
  if(!actionAllowed(r))return;
  busy=true;notify('Sparar…');
  try{const message=await fn();notify(message||'');await load()}catch(e){notify(safeError(e))}
- finally{busy=false;if(role==='child'&&profile){renderPets();renderCompanion()}}
+ finally{busy=false;if(role==='child'&&profile){renderPets();renderCompanion()}if(profile)renderRaven()}
 }
 async function completeQuest(id){
  const q=quests.find(q=>q.id===id);if(!q||!scheduled(q)){notify('Det här uppdraget är inte planerat idag.');renderQuests();return}
@@ -599,7 +646,7 @@ function openQuest(q=null){
  if(!actionAllowed('guardian'))return;
  notify('');editQuest=q;$('questDialogTitle').textContent=q?'Redigera uppdrag':'Nytt uppdrag';
  $('qTitle').value=q?.title||'';$('qDesc').value=q?.description||'';$('qRepeat').value=q?repetitionChoice(q):'daily';$('qXp').value=q?.xp??10;$('qStart').value=q?.start_on||today();$('qIcon').value=q?.icon||'star';
- $('qRoutine').value=q?.routine||'any';$('qOrder').value=q?.sort_order??0;
+ $('qReminder').value=q?.reminder_time?.slice(0,5)||'';$('qRoutine').value=q?.routine||'any';$('qOrder').value=q?.sort_order??0;
  const ds=q?daysOf(q):SCHOOL_DAYS;for(const day of ALL_DAYS)$('qDay'+day).checked=ds.includes(day);
  updateRepeatControls();$('questDialog').showModal();
 }
@@ -617,7 +664,7 @@ $('questForm').onsubmit=e=>{
  if(!weekdays.length){notify('Välj minst en veckodag.');return}
  if(!Number.isInteger(sort_order)||sort_order<0||sort_order>999){notify('Ordning ska vara ett heltal mellan 0 och 999.');return}
  const recurrence=mode==='once'?'once':['school','weekly','weekly_fixed'].includes(mode)?'weekly':'daily';
- const payload={title,description:$('qDesc').value,recurrence,weekdays,routine:$('qRoutine').value,sort_order,xp,icon:$('qIcon').value,start_on:$('qStart').value};
+ const payload={title,description:$('qDesc').value,recurrence,weekdays,routine:$('qRoutine').value,sort_order,xp,icon:$('qIcon').value,start_on:$('qStart').value,reminder_time:$('qReminder').value||null};
  action('guardian',async()=>{
   if(editQuest)check(await db.from('junior_quests').update(payload).eq('id',editQuest.id).eq('child_id',profile.child_id).select('id').single());
   else check(await db.from('junior_quests').insert({...payload,child_id:profile.child_id,active:true}).select('id').single());
@@ -637,7 +684,7 @@ for(const [id,value] of [['routineAuto','auto'],['routineToday','today'],['routi
 function openEvent(e=null){
  if(!actionAllowed('guardian'))return;
  notify('');editEvent=e;$('eventDialogTitle').textContent=e?'Redigera händelse':'Ny händelse';
- $('eTitle').value=e?.title||'';$('eDesc').value=e?.description||'';$('eStart').value=e?.start_on||selectedDate;$('eEnd').value=e?.end_on||selectedDate;$('eTime').value=e?.start_time?.slice(0,5)||'';$('eIcon').value=e?.icon||'star';
+ $('eTitle').value=e?.title||'';$('eDesc').value=e?.description||'';$('eStart').value=e?.start_on||selectedDate;$('eEnd').value=e?.end_on||selectedDate;$('eTime').value=e?.start_time?.slice(0,5)||'';$('eIcon').value=e?.icon||'star';$('eReminder').value=e?.reminder_minutes==null?'':String(e.reminder_minutes);
  $('eventDialog').showModal();
 }
 $('eStart').onchange=()=>{if($('eEnd').value<$('eStart').value)$('eEnd').value=$('eStart').value};
@@ -645,7 +692,7 @@ $('eventForm').onsubmit=e=>{
  e.preventDefault();if(!actionAllowed('guardian'))return;
  const title=$('eTitle').value.trim(),start_on=$('eStart').value,end_on=$('eEnd').value;
  if(!title||end_on<start_on){notify('Ange ett namn och kontrollera datumen.');return}
- const payload={title,description:$('eDesc').value,start_on,end_on,start_time:$('eTime').value||null,icon:$('eIcon').value};
+ const payload={title,description:$('eDesc').value,start_on,end_on,start_time:$('eTime').value||null,icon:$('eIcon').value,reminder_minutes:$('eReminder').value===''?null:Number($('eReminder').value)};
  action('guardian',async()=>{
   if(editEvent)check(await db.from('junior_calendar').update(payload).eq('id',editEvent.id).eq('child_id',profile.child_id).select('id').single());
   else check(await db.from('junior_calendar').insert({...payload,child_id:profile.child_id}).select('id').single());
@@ -688,10 +735,148 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(!busy)$(b
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
 function moveMonth(n){const d=dateObj(month+'-01');d.setUTCMonth(d.getUTCMonth()+n);month=iso(d).slice(0,7);selectedDate=month+'-01';renderCalendar()}
 $('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);$('jumpToday').onclick=()=>{selectedDate=today();month=selectedDate.slice(0,7);renderCalendar()};
+// Raven Post: private pair-bound mail; reminders generated on demand by server.
+const ravenQuickDefs={help:['🙋','Jag behöver hjälp!'],done:['✅','Jag är klar!'],question:['❓','Jag har en fråga.'],love:['💚','Älskar dig!'],goodjob:['🌟','Bra jobbat!'],okay:['👍','Okej!'],soon:['🕒','Jag kommer snart.'],thanks:['🌷','Tack!']};
+const ravenKindLabels={completion:'✅ Slutfört uppdrag',quest:'⚔️ Uppdrag',calendar:'📅 Kalender'};
+const ravenPrefMap={rCompletion:'raven_completion_alerts',rGuardianCalendar:'raven_guardian_calendar',rChildQuests:'raven_child_quests',rChildCalendar:'raven_child_calendar',rQuietChild:'raven_quiet_child',rQuietGuardian:'raven_quiet_guardian'};
+const ravenTimeMap={rChildFrom:'raven_quiet_child_from',rChildTo:'raven_quiet_child_to',rGuardianFrom:'raven_quiet_guardian_from',rGuardianTo:'raven_quiet_guardian_to'};
+function ravenQuiet(p=profile,r=role,now=new Date()){
+ if(!p||!r)return true;
+ const prefix='raven_quiet_'+(r==='child'?'child':'guardian');
+ if(!p[prefix])return false;
+ const cur=clockFormatter.format(now),start=String(p[prefix+'_from']).slice(0,5),end=String(p[prefix+'_to']).slice(0,5);
+ return start===end|| (start<end?cur>=start&&cur<end:cur>=start||cur<end);
+}
+function ravenContext(token,uid,cid){return token===version&&user?.id===uid&&profile?.child_id===cid}
+function ravenUnread(){return ravenMail.filter(m=>m.recipient_id===user?.id&&!m.read_at)}
+function ravenDeviceKey(uid=user?.id){return 'aj-raven-device-v1:'+uid}
+function ravenDeviceOn(){try{return !!user&&localStorage.getItem(ravenDeviceKey())==='on'&&typeof Notification!=='undefined'&&Notification.permission==='granted'}catch{return false}}
+function renderRavenDevice(){
+ const supported=typeof Notification!=='undefined'&&'serviceWorker' in navigator;
+ $('ravenDevice').disabled=!supported||!user;
+ $('ravenDevice').textContent=ravenDeviceOn()?'🔕 Stäng av enhetsaviseringar':'🔔 Aktivera enhetsaviseringar';
+ $('ravenDeviceStatus').textContent=!supported?'Den här webbläsaren stöder inte enhetsaviseringar. Korpposten fungerar ändå.':ravenDeviceOn()?'På för det här kontot på den här enheten.': 'Av för det här kontot på den här enheten.';
+}
+$('ravenDevice').onclick=async()=>{
+ if(!user||!profile||typeof Notification==='undefined')return;
+ const uid=user.id,cid=profile.child_id;
+ try{
+  if(ravenDeviceOn()){localStorage.removeItem(ravenDeviceKey(uid));renderRavenDevice();return}
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(user?.id!==uid||profile?.child_id!==cid)return;
+  if(permission!=='granted'){$('ravenDeviceStatus').textContent='Tillåt aviseringar i webbläsarens inställningar om du vill ha dem.';return}
+  const registration=await navigator.serviceWorker.getRegistration();
+  if(!registration?.active){$('ravenDeviceStatus').textContent='Starta om appen och prova igen.';return}
+  if(user?.id!==uid||profile?.child_id!==cid)return;
+  localStorage.setItem(ravenDeviceKey(uid),'on');renderRavenDevice();
+ }catch{$('ravenDeviceStatus').textContent='Enhetsaviseringar kunde inte aktiveras. Inkorgen fungerar ändå.'}
+};
+async function ravenAnnounce(incoming,token,uid,cid){
+ if(!incoming.length||ravenQuiet()||document.hidden||!ravenContext(token,uid,cid))return;
+ $('ravenLive').textContent=incoming.length===1?'📬 Nytt i Korpposten!':'📬 '+incoming.length+' nya brev eller påminnelser!';
+ if(!ravenDeviceOn())return;
+ try{
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!reg?.active||!ravenContext(token,uid,cid)||!ravenDeviceOn()||ravenQuiet())return;
+  // Deliberately generic: no child name, task or message content on lock screen.
+  await reg.showNotification('Korpposten',{body:'Du har ett nytt brev eller en påminnelse i Junior.',tag:'junior-raven-'+incoming[0].id,icon:'journal-icon-192.png'});
+ }catch{/* Inbox remains the source of truth even if device notifications fail. */}
+}
+function clearRaven(){
+ ravenMail=[];ravenSeen=new Set();ravenReady=false;ravenHealthy=false;ravenLimit=50;
+ for(const id of ['ravenQuick','ravenAlerts','ravenMessages'])$(id).replaceChildren();
+ for(const id of ['ravenBody','ravenAddress','ravenConnection','ravenLive','ravenBadge','ravenDeviceStatus'])$(id).textContent='';
+ $('ravenBody').value='';$('ravenBadge').hidden=true;$('ravenHome').hidden=true;$('ravenMore').hidden=true;
+}
+function renderRaven(){
+ if(!user||!profile)return;
+ $('ravenAddress').textContent=role==='child'?'Brev till din förälder':'Brev till '+profile.display_name;
+ const unread=ravenUnread(),n=unread.length;
+ $('ravenBadge').hidden=n===0;$('ravenBadge').textContent=n>99?'99+':String(n);if(!n)$('ravenLive').textContent='';
+ $('ravenHome').hidden=false;$('ravenHomeButton').textContent=n?'📬 '+n+' olästa i Korpposten':'📬 Brev och påminnelser';
+ $('ravenReadAll').disabled=n===0||busy||!ravenReady||!ravenHealthy;
+ if(!ravenReady){$('ravenConnection').textContent=ravenHealthy?'Ansluter till Korpposten…':($('ravenConnection').textContent||'Ansluter till Korpposten…');$('ravenSend').disabled=true;return}
+ $('ravenConnection').textContent=ravenHealthy?'':'Korpposten kunde inte uppdateras. Försök igen.';$('ravenSend').disabled=busy||!ravenHealthy;
+ const quick=$('ravenQuick');quick.replaceChildren();
+ for(const code of (role==='child'?['help','done','question','love','okay','thanks']:['goodjob','soon','okay','love','help','thanks'])){
+  const [em,label]=ravenQuickDefs[code],b=button(em+' '+label,quick,()=>sendRaven('',code),'');b.disabled=busy||!ravenHealthy;
+ }
+ const sorted=[...ravenMail].sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.id.localeCompare(a.id));
+ const messages=sorted.filter(m=>m.kind==='message'),alerts=sorted.filter(m=>m.kind!=='message');
+ const renderRow=(m,host)=>{
+  const mine=m.sender_id===user.id,unread=m.recipient_id===user.id&&!m.read_at;
+  const row=node('article',null,host,'raven-entry'+(mine?' sent':' incoming')+(unread?' unread':''));
+  const sender=m.kind==='message'?(mine?'Du':role==='child'?'Din förälder':profile.display_name):ravenKindLabels[m.kind]||'Påminnelse';
+  node('strong',sender,row);const p=node('p',m.body,row); // textContent only, never HTML.
+  const stamp=new Date(m.created_at).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  node('small',stamp+(mine?(m.read_at?' · Läst':' · Skickat'):unread?' · Nytt':''),row);
+  if(unread){const b=button('✓ Läst',row,()=>markRaven([m.id]));b.disabled=busy||!ravenHealthy;}
+ };
+ const alertHost=$('ravenAlerts'),msgHost=$('ravenMessages');alertHost.replaceChildren();msgHost.replaceChildren();
+ // Always include unread items, even if they are older than the current page.
+ for(const m of alerts.filter((m,i)=>i<20||!m.read_at))renderRow(m,alertHost);
+ if(!alerts.length)node('p','Inga påminnelser just nu.',alertHost,'muted');
+ for(const m of messages.filter((m,i)=>i<ravenLimit||(m.recipient_id===user.id&&!m.read_at)))renderRow(m,msgHost);
+ if(!messages.length)node('p','Här hamnar dina brev.',msgHost,'muted');
+ $('ravenMore').hidden=messages.length<=ravenLimit;
+ renderRavenDevice();
+}
+async function refreshRaven(token,uid,cid){
+ if(!ravenContext(token,uid,cid))return;
+ try{
+  check(await db.rpc('junior_raven_collect',{p_child:cid}));
+  if(!ravenContext(token,uid,cid))return;
+  const rows=await readAll('junior_raven_mail',cid);
+  if(!ravenContext(token,uid,cid))return;
+  const incoming=rows.filter(m=>m.recipient_id===uid&&!m.read_at&&!ravenSeen.has(m.id));
+  ravenMail=rows; // no stale account data from a previous async request
+  const wasReady=ravenReady;ravenReady=true;ravenHealthy=true;ravenSeen=new Set(rows.map(m=>m.id));
+  renderRaven();
+  // First open still shows unread badges; no flood of device notifications.
+  if(wasReady)await ravenAnnounce(incoming,token,uid,cid);
+ }catch(e){if(ravenContext(token,uid,cid)){ravenHealthy=false;$('ravenConnection').textContent='Korpposten kunde inte uppdateras. Försök igen.';renderRaven();}}
+}
+async function sendRaven(body,quick=null){
+ if(!actionAllowed(role)||!ravenReady||!ravenHealthy||!['child','guardian'].includes(role))return;
+ const msg=String(body??'').trim();if(!quick&&(!msg||msg.length>500)){notify('Skriv ett brev med högst 500 tecken.');return}
+ const cid=profile.child_id,uid=user.id,r=role;
+ await action(r,async()=>{
+  check(await db.rpc('junior_raven_send',{p_child:cid,p_body:quick?null:msg,p_quick:quick}));
+  if(user?.id===uid&&profile?.child_id===cid&&!quick)$('ravenBody').value='';
+  return 'Brevet är skickat!';
+ });
+ renderRaven();
+}
+async function markRaven(ids){
+ if(!actionAllowed(role)||!ravenReady||!ravenHealthy||!ids.length)return;
+ const cid=profile.child_id,r=role;
+ await action(r,async()=>{for(let i=0;i<ids.length;i+=100)check(await db.rpc('junior_raven_read',{p_child:cid,p_ids:ids.slice(i,i+100)}));return ''});
+ renderRaven();
+}
+$('ravenSendForm').onsubmit=e=>{e.preventDefault();return sendRaven($('ravenBody').value)};
+$('ravenReadAll').onclick=()=>markRaven(ravenUnread().map(m=>m.id));
+$('ravenMore').onclick=()=>{ravenLimit+=50;renderRaven()};
+$('ravenHomeButton').onclick=()=>{showPage('raven');$('ravenLive').textContent=''};
+$('ravenRefresh').onclick=()=>{if(profile&&!busy&&!loading)load()};
+$('ravenSettingsButton').onclick=()=>{
+ if(!actionAllowed('guardian'))return;
+ for(const [id,key] of Object.entries(ravenPrefMap))$(id).checked=!!profile[key];
+ for(const [id,key] of Object.entries(ravenTimeMap))$(id).value=(profile[key]||'07:00').slice(0,5);
+ notify('');$('ravenSettingsDialog').showModal();
+};
+$('ravenSettingsForm').onsubmit=e=>{
+ e.preventDefault();if(!actionAllowed('guardian'))return;
+ const payload={};for(const [id,key] of Object.entries(ravenPrefMap))payload[key]=!!$(id).checked;
+ for(const [id,key] of Object.entries(ravenTimeMap)){
+  const val=$(id).value;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(val)){notify('Välj giltiga tider för tysta timmar.');return}payload[key]=val;
+ }
+ action('guardian',async()=>{check(await db.from('junior_profiles').update(payload).eq('child_id',profile.child_id).select('child_id').single());$('ravenSettingsDialog').close();return 'Aviseringsinställningarna sparades.'});
+};
+
 $('profileSelect').onchange=async()=>{
  if(busy||loading){$('profileSelect').value=profile.child_id;return}
  const next=profiles.find(p=>p.child_id===$('profileSelect').value);if(!next)return;
- $('app').hidden=true;profile=next;quests=[];completions=[];events=[];pets=[];notes=[];routineView='auto';autoContext='';await load();
+ $('app').hidden=true;clearRaven();profile=next;quests=[];completions=[];events=[];pets=[];notes=[];routineView='auto';autoContext='';await load();
 };
 $('refresh').onclick=()=>{if(!busy&&!document.querySelector('dialog[open]'))load()};
 function refreshOnReturn(){if(profile&&!busy&&!loading&&!document.hidden&&!document.querySelector('dialog[open]'))load()}
@@ -717,7 +902,7 @@ async function boot(){
   const verified=check(await db.auth.getUser()).user,latest=check(await db.auth.getSession()).session;
   if(!latest||latest.user.id!==verified.id){resetAccount();return}
   user=verified;booted=true;$('logout').hidden=false;
-  profiles=check(await db.from('junior_profiles').select('child_id,guardian_id,display_name,routine_switch'));
+  profiles=check(await db.from('junior_profiles').select(ravenFields));
   // An admin-created link cannot have both roles; defensively favour child-only.
   const child=profiles.find(p=>p.child_id===user.id);
   if(child){role='child';profile=child;}
