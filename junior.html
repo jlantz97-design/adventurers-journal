@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cAjuv36zHjbIN9g7xGwH0aRA0BLwjprhCTABTRND3Es=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9ys7NlN96h9fo2f8ricnBT5UbU5H7XxtshXFDUTIxMU=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#183c31">
@@ -93,6 +93,7 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 .pet button.pet-art-button{padding:0;background:transparent;border:0;display:block;margin:0;border-radius:12px}
 .pet .selected-label{color:var(--gold);font-size:.82rem;font-weight:bold}
 .asset-art{aspect-ratio:1/1;width:100%;border-radius:12px;background-repeat:no-repeat;background-color:#172e1d;display:grid;place-items:center;overflow:hidden}
+.animal-art-frame{background-repeat:no-repeat;min-width:0;min-height:0}
 .egg-art{width:min(190px,65%);aspect-ratio:1;margin:7px auto 10px;border-radius:20px;box-shadow:0 7px 25px #0005;background-color:#102c17;background-repeat:no-repeat}
 .egg-art.hatching{animation:egg-hatch .84s cubic-bezier(.36,.07,.19,.97) both;transform-origin:50% 85%}
 @keyframes egg-hatch{0%,100%{transform:rotate(0) scale(1)}15%,45%,75%{transform:rotate(-7deg) scale(1.02)}30%,60%{transform:rotate(7deg) scale(1.04)}90%{transform:scale(.88)}}
@@ -477,6 +478,24 @@ function applyArt(el,file,col,row,cols,rows,description){
  el.style.backgroundPosition=(cols===1?0:col*100/(cols-1))+'% '+(rows===1?0:row*100/(rows-1))+'%';
  el.setAttribute('role','img');el.setAttribute('aria-label',description);
 }
+// The illustrated sheets are not perfectly regular grids. Use measured cell
+// boundaries rather than splitting them into equal quarters. Fit each crop
+// without stretching it or exposing the closest neighbour.
+const animalArtBounds={
+ a:{x:[0,362,710,1086],y:[0,330,678,1015,1410],bg:'#192f1b'},
+ b:{x:[0,360,720,1086],y:[0,342,710,1080,1420],bg:'#192d21'}
+};
+function applyAnimalArt(el,file,col,row,description){
+ const {x,y,bg}=animalArtBounds[file];
+ const left=x[col], top=y[row], w=x[col+1]-left, h=y[row+1]-top, size=Math.max(w,h);
+ el.style.backgroundColor=bg;
+ const frame=node('div',null,el,'animal-art-frame');
+ frame.style.width=(w/size*100)+'%';frame.style.height=(h/size*100)+'%';
+ frame.style.backgroundImage='url("'+artFiles[file]+'")';
+ frame.style.backgroundSize=(1086/w*100)+'% '+(1448/h*100)+'%';
+ frame.style.backgroundPosition=(left/(1086-w)*100)+'% '+(top/(1448-h)*100)+'%';
+ el.setAttribute('role','img');el.setAttribute('aria-label',description);
+}
 function petArt(p,parent,xp=totalXP()){
  const el=node('div',null,parent,'asset-art'),kind=petKind(p);
  if(kind==='vehicle'){
@@ -484,7 +503,7 @@ function petArt(p,parent,xp=totalXP()){
   else el.textContent='🚛';
  }else{
   const v=speciesDefs[p.species],stage=stageOf(p,xp);
-  if(v)applyArt(el,v[2],stage,v[3],3,4,v[1]+' '+stageLabels[stage]);
+  if(v)applyAnimalArt(el,v[2],stage,v[3],v[1]+' '+stageLabels[stage]);
   else el.textContent='🐾';
  }
  return el;
