@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z7XLVo0NhALD59LpmnQAhat9ZBQ/8RjTElYg0tx9mgI=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cAjuv36zHjbIN9g7xGwH0aRA0BLwjprhCTABTRND3Es=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#183c31">
@@ -84,6 +84,32 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 .routine-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .routine-tabs button{flex:1}
 .routine-tabs button[aria-pressed=true]{color:#20382b;background:#edd096;border-color:#cfa969}
+
+.pet-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.pet{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px}
+.pet strong{overflow-wrap:anywhere;max-width:100%}
+.pet small{font-size:.78rem}
+.pet .secondary.small,.pet button{width:100%;margin-top:3px;white-space:normal;line-height:1.2}
+.pet button.pet-art-button{padding:0;background:transparent;border:0;display:block;margin:0;border-radius:12px}
+.pet .selected-label{color:var(--gold);font-size:.82rem;font-weight:bold}
+.asset-art{aspect-ratio:1/1;width:100%;border-radius:12px;background-repeat:no-repeat;background-color:#172e1d;display:grid;place-items:center;overflow:hidden}
+.egg-art{width:min(190px,65%);aspect-ratio:1;margin:7px auto 10px;border-radius:20px;box-shadow:0 7px 25px #0005;background-color:#102c17;background-repeat:no-repeat}
+.egg-art.hatching{animation:egg-hatch .84s cubic-bezier(.36,.07,.19,.97) both;transform-origin:50% 85%}
+@keyframes egg-hatch{0%,100%{transform:rotate(0) scale(1)}15%,45%,75%{transform:rotate(-7deg) scale(1.02)}30%,60%{transform:rotate(7deg) scale(1.04)}90%{transform:scale(.88)}}
+#reveal .asset-art{max-width:190px;margin:0 auto 8px;animation:magic-reveal .72s cubic-bezier(.2,.8,.2,1) both}
+@keyframes magic-reveal{from{transform:translateY(10px) scale(.7);opacity:.2}to{transform:translateY(0) scale(1);opacity:1}}
+.home-companion{margin:0 auto 8px;display:grid;justify-items:center;gap:4px}
+.home-companion button{background:transparent;padding:0;display:block;width:113px;min-height:0;border:1px solid #a48b56;border-radius:18px;overflow:hidden}
+.home-companion .asset-art{border-radius:17px}
+.asset-art.pet-bounce{animation:pet-bounce .5s ease}
+@keyframes pet-bounce{0%,100%{transform:scale(1)}35%{transform:translateY(-5px) scale(1.04)}65%{transform:translateY(1px) scale(.98)}}
+.growth-track{width:100%;height:8px;background:#102a23;border:1px solid #a48b56;border-radius:9px;overflow:hidden}
+.growth-track span{height:100%;display:block;background:linear-gradient(90deg,#d9bc72,#ffe5a0);border-radius:9px}
+.garage-card{background:linear-gradient(145deg,#334b43,#25372f);border-color:#9c9065}
+.garage-card .pet{background:linear-gradient(145deg,#3b4c42,#243d31)}
+.routine-tabs button{min-width:64px}
+@media(max-width:370px){.pet-grid{grid-template-columns:1fr 1fr;gap:7px}.pet{padding:7px}.pet button{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.egg-art.hatching,.asset-art.pet-bounce,#reveal .asset-art{animation:none!important}}
 </style>
 </head>
 <body>
@@ -119,7 +145,8 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 </div>
 <section id="homePage" data-page="home">
 <div id="hero" class="card hero" hidden>
-<div aria-hidden="true" class="emblem">🏰</div>
+<div id="castleEmblem" aria-hidden="true" class="emblem">🏰</div>
+<div id="homeCompanion" class="home-companion" hidden></div>
 <h1 id="welcome"></h1>
 <p id="todayText"></p>
 <div class="row between"><strong id="level"></strong><strong id="xp"></strong></div>
@@ -134,7 +161,8 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <div class="card" id="todayCard" hidden><h2>Idag</h2><div id="todayEvents"></div></div>
 <div class="card"><h2 id="questListHeading">Dina uppdrag</h2>
 <div id="routineTabs" class="routine-tabs" role="group" aria-label="Visa schema" hidden>
-<button type="button" class="secondary small" id="routineAuto" aria-pressed="true">Nu</button>
+<button type="button" class="secondary small" id="routineAuto" aria-label="Automatiskt schema" aria-pressed="true">Auto</button>
+<button type="button" class="secondary small" id="routineToday" aria-pressed="false">Idag</button>
 <button type="button" class="secondary small" id="routineMorning" aria-pressed="false">☀️ Morgon</button>
 <button type="button" class="secondary small" id="routineEvening" aria-pressed="false">🌙 Kväll</button>
 </div><div id="quests"></div></div>
@@ -151,13 +179,15 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 </section>
 <section id="petsPage" data-page="pets" hidden>
 <div class="card hero">
-<h1>Magiska djur</h1>
-<div id="eggArt" class="egg" aria-hidden="true">✧</div>
+<h1>Magiska ägg</h1>
+<div id="eggArt" class="egg-art" role="img" aria-label="Magiskt ägg"></div>
+<h2 id="eggType"></h2>
 <p id="eggCount"></p>
 <button id="hatch">Kläck ett ägg!</button>
 <div id="reveal" role="status" aria-live="polite" hidden></div>
 </div>
-<div class="card"><h2>Mina djur</h2><div id="pets" class="pet-grid"></div></div>
+<div class="card"><div class="row between"><h2>Djurens bostad</h2><small id="animalCount"></small></div><div id="pets" class="pet-grid"></div></div>
+<div class="card garage-card"><div class="row between"><h2>🚛 Garage</h2><small id="vehicleCount"></small></div><div id="garage" class="pet-grid"></div></div>
 </section>
 <section id="notesPage" data-page="notes" hidden>
 <div class="card">
@@ -213,6 +243,14 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <div class="actions"><button type="submit">Spara händelse</button><button class="secondary" type="button" data-close="eventDialog">Avbryt</button></div>
 </form>
 </dialog>
+<dialog id="petNameDialog">
+<h2>Döp din följeslagare</h2>
+<form id="petNameForm"><p data-dialog-status role="status" aria-live="polite"></p>
+<label>Namn<input id="petName" maxlength="40" autocomplete="off"></label>
+<small>Lämna tomt om du vill använda djurets art som namn.</small>
+<div class="actions"><button type="submit">Spara namnet</button><button type="button" class="secondary" data-close="petNameDialog">Avbryt</button></div>
+</form>
+</dialog>
 <dialog id="noteDialog">
 <h2 id="noteDialogTitle">Ny anteckning</h2>
 <form id="noteForm"><p data-dialog-status role="status" aria-live="polite"></p>
@@ -225,8 +263,19 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
 const db=createClient('https://agraqmhgqgaflgpfqnql.supabase.co','sb_publishable_DNG1rb_AHRbGwEs7CZN4PA_hFhcJiJt');
 const $=id=>document.getElementById(id);
-const iconDefs={star:['⭐','Stjärna'],sun:['☀️','Morgon'],moon:['🌙','Kväll'],book:['📚','Bok'],tooth:['🦷','Tandborstning'],bag:['🎒','Skola'],heart:['💚','Omtanke'],home:['🏠','Hemma'],leaf:['🌿','Natur'],sparkles:['✨','Magi']};
-const speciesDefs={dragon:['🐉','Drake'],fox:['🦊','Räv'],owl:['🦉','Uggla'],unicorn:['🦄','Enhörning'],wolf:['🐺','Varg'],cat:['🐱','Magisk katt'],butterfly:['🦋','Féfjäril'],turtle:['🐢','Sköldpadda']};
+const iconDefs={star:['⭐','Stjärna'],sun:['☀️','Morgon'],moon:['🌙','Kväll'],book:['📚','Bok'],tooth:['🦷','Tandborstning'],bag:['🎒','Skola'],heart:['💚','Omtanke'],home:['🏠','Hemma'],leaf:['🌿','Natur'],sparkles:['✨','Magi'],
+ clothes:['👕','Kläder'],shoes:['👟','Skor'],shower:['🚿','Dusch'],soap:['🧼','Tvätta händer'],hair:['🪮','Kamma håret'],toilet:['🚽','Toalett'],breakfast:['🥣','Frukost'],food:['🍽️','Mat'],water:['💧','Vatten'],bed:['🛏️','Säng'],
+ sport:['⚽','Idrott'],bike:['🚲','Cykel'],bus:['🚌','Buss'],truck:['🚛','Lastbil'],school:['🏫','Skolan'],pencil:['✏️','Läxa'],laundry:['🧺','Tvätt'],tidy:['🧹','Städa'],trash:['🗑️','Sopor'],dish:['🍽️','Disk'],medicine:['💊','Medicin'],clock:['⏰','Tid'],music:['🎵','Musik'],swim:['🏊','Simning'],game:['🎮','Spel'],pet:['🐾','Djur'],coat:['🧥','Jacka'],snack:['🍎','Mellanmål']};
+const speciesDefs={dragon:['🐉','Drake','a',0],fox:['🦊','Räv','a',1],owl:['🦉','Uggla','a',2],unicorn:['🦄','Enhörning','a',3],wolf:['🐺','Varg','b',0],cat:['🐱','Magisk katt','b',1],butterfly:['🦋','Féfjäril','b',2],turtle:['🐢','Sköldpadda','b',3]};
+const vehicleDefs={timber_truck:['🚛','Trollskogens timmerbil',0,0],car_carrier:['🚚','Magisk biltransport',1,0],fire_engine:['🚒','Eldrikets brandbil',2,0],dragon_truck:['🐲','Draklastbil',3,0],tractor:['🚜','Förtrollad traktor',0,1],excavator:['🏗️','Gyllene grävmaskin',1,1]};
+const artFiles={a:'junior-animals-a.webp',b:'junior-animals-b.webp',motor:'junior-motors.webp'};
+const petKind=q=>q.kind==='vehicle'?'vehicle':'animal';
+const nextEggKind=count=>(count+1)%3===0?'vehicle':'animal';
+const stageLabels=['Bebis','Ungdjur','Vuxen'];
+function petGrowth(p,xp=totalXP()){return Math.max(0,xp-Number(p.hatch_xp||0))}
+function stageOf(p,xp=totalXP()){const points=petGrowth(p,xp);return points>=150?2:points>=50?1:0}
+function petLabel(p){return p.display_name||speciesDefs[p.species]?.[1]||vehicleDefs[p.species]?.[1]||'Magisk vän'}
+let editPet=null;
 const periods={daily:'Varje dag',weekly:'Varje vecka',once:'En gång'};
 const ALL_DAYS=[1,2,3,4,5,6,7], SCHOOL_DAYS=[1,2,3,4,5];
 const DAY_NAMES=['','mån','tis','ons','tor','fre','lör','sön'];
@@ -263,19 +312,19 @@ let month=today().slice(0,7),selectedDate=today(),page='home';
 const node=(tag,text,parent,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=String(text);if(className)n.className=className;if(parent)parent.append(n);return n};
 const button=(text,parent,callback,className='secondary small')=>{const b=node('button',text,parent,className);b.type='button';b.onclick=callback;return b};
 const icon=v=>iconDefs[v]?.[0]||'⭐';
-const safeError=e=>({ 'Sign in required':'Logga in igen.', 'Quest unavailable':'Det här uppdraget är inte tillgängligt längre.', 'Quest not scheduled today':'Det här uppdraget är planerat en annan dag.', 'Child profile required':'Äventyret är inte kopplat till ditt konto.', 'No egg available':'Du har redan kläckt dina tillgängliga ägg.', 'Invalid login credentials':'E-postadressen eller lösenordet stämmer inte.' }[e?.message]||'Något gick inte som planerat. Försök igen.');
+const safeError=e=>({ 'Sign in required':'Logga in igen.', 'Quest unavailable':'Det här uppdraget är inte tillgängligt längre.', 'Quest not scheduled today':'Det här uppdraget är planerat en annan dag.', 'Child profile required':'Äventyret är inte kopplat till ditt konto.', 'No egg available':'Du har redan kläckt dina tillgängliga ägg.', 'Animal unavailable':'Det här djuret är inte tillgängligt.', 'Pet name too long':'Namnet får ha högst 40 tecken.', 'Invalid login credentials':'E-postadressen eller lösenordet stämmer inte.' }[e?.message]||'Något gick inte som planerat. Försök igen.');
 function check(result){if(result.error)throw result.error;return result.data}
 function notify(text=''){$('message').textContent=text;for(const e of document.querySelectorAll('[data-dialog-status]'))e.textContent=text}
 function clearPrivate(){
- version++;user=null;role=null;profile=null;profiles=[];quests=[];completions=[];events=[];pets=[];notes=[];routineView='auto';autoContext='';
+ version++;user=null;role=null;profile=null;profiles=[];quests=[];completions=[];events=[];pets=[];notes=[];routineView='auto';autoContext='';editPet=null;
  $('app').hidden=true;$('nav').hidden=true;$('unlinked').hidden=true;$('backJournal').hidden=true;
  $('refresh').hidden=true;$('logout').hidden=true;$('login').hidden=true;
  $('profileSelect').replaceChildren();$('reveal').replaceChildren();$('reveal').hidden=true;
- for(const id of ['quests','todayEvents','progressHistory','calendarGrid','dayEvents','pets','notes'])$(id).replaceChildren();
- for(const id of ['welcome','todayText','level','xp','xpNext','eggNotice','progressSummary','eggCount','monthTitle','selectedDateTitle','routineSummary'])$(id).textContent='';
+ for(const id of ['quests','todayEvents','progressHistory','calendarGrid','dayEvents','pets','notes','garage','homeCompanion'])$(id).replaceChildren();
+ for(const id of ['welcome','todayText','level','xp','xpNext','eggNotice','progressSummary','eggCount','monthTitle','selectedDateTitle','routineSummary','animalCount','vehicleCount','eggType'])$(id).textContent='';
  $('xpBar').style.width='0%';
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
- for(const id of ['questForm','eventForm','noteForm','routineForm'])$(id).reset();
+ for(const id of ['questForm','eventForm','noteForm','routineForm','petNameForm'])$(id).reset();
 }
 function resetAccount(){clearPrivate();notify();location.reload()}
 function showPage(p){
@@ -332,7 +381,7 @@ function render(){
   $('eggNotice').replaceChildren();
   if(eggsAvailable()>0)button('🥚 Ditt magiska ägg väntar!', $('eggNotice'),()=>showPage('pets'));
   renderEvents($('todayEvents'),eventsOn(d),false);
-  renderPets();renderNotes();
+  renderPets();renderNotes();renderCompanion();
  }else{
   $('routineSummary').textContent='Byter till kvällsschema kl. '+switchTime();
   const available=quests.filter(q=>scheduled(q,d)),done=available.filter(q=>usedPeriod(q,d)).length;
@@ -357,13 +406,20 @@ function renderQuests(){
  const d=today(),isChild=role==='child';
  if(isChild){
   const active=resolveRoutine();
-  $('questListHeading').textContent=active==='morning'?'☀️ Morgonschema':'🌙 Kvällsschema';
-  for(const [id,value] of [['routineAuto','auto'],['routineMorning','morning'],['routineEvening','evening']])$(id).setAttribute('aria-pressed',String(routineView===value));
+  $('questListHeading').textContent=active==='today'?'Idag':active==='morning'?'☀️ Morgonschema':'🌙 Kvällsschema';
+  for(const [id,value] of [['routineAuto','auto'],['routineToday','today'],['routineMorning','morning'],['routineEvening','evening']])$(id).setAttribute('aria-pressed',String(routineView===value));
   const eligible=quests.filter(q=>scheduled(q,d));
-  const routine=eligible.filter(q=>q.routine===active).sort(questOrder);
-  const anytime=eligible.filter(q=>!q.routine||q.routine==='any').sort(questOrder);
-  for(const q of routine)drawQuest(q,out,d,true);
-  if(anytime.length){if(routine.length)node('h3','Hela dagen',out);for(const q of anytime)drawQuest(q,out,d,true)}
+  if(active==='today'){
+   for(const slot of ['morning','evening','any']){
+    const list=eligible.filter(q=>(q.routine||'any')===slot).sort(questOrder);
+    if(list.length){node('h3',routines[slot],out);for(const q of list)drawQuest(q,out,d,true)}
+   }
+  }else{
+   const routine=eligible.filter(q=>q.routine===active).sort(questOrder);
+   const anytime=eligible.filter(q=>!q.routine||q.routine==='any').sort(questOrder);
+   for(const q of routine)drawQuest(q,out,d,true);
+   if(anytime.length){if(routine.length)node('h3','Hela dagen',out);for(const q of anytime)drawQuest(q,out,d,true)}
+  }
   if(!out.children.length)node('p','Inga uppdrag i det här schemat. Du kan ta det lugnt!',out,'muted');
   return;
  }
@@ -413,17 +469,84 @@ function renderCalendar(){
  $('selectedDateTitle').textContent=dateText(selectedDate,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  renderEvents($('dayEvents'),eventsOn(selectedDate),role==='guardian');
 }
-function renderPets(){
- const count=eggsAvailable();
- $('eggCount').textContent=count?count+' magisk'+(count===1?'t ägg väntar!':'a ägg väntar!'):'Nästa ägg väntar när du når en ny nivå. Ta det i din egen takt.';
- $('hatch').disabled=count<=0||busy;
- $('eggArt').hidden=count<=0;
- const out=$('pets');out.replaceChildren();
- for(const p of [...pets].sort((a,b)=>b.hatched_at.localeCompare(a.hatched_at))){
-  const s=speciesDefs[p.species]||['✨','Magiskt djur'],card=node('article',null,out,'pet');
-  node('span',s[0],card,'animal');node('strong',s[1],card);
+// Crop the original illustrated sprite atlases using CSS positioning.
+// The image file is fixed by allow-listed species; no user input becomes an image URL.
+function applyArt(el,file,col,row,cols,rows,description){
+ el.style.backgroundImage='url("'+artFiles[file]+'")';
+ el.style.backgroundSize=(cols*100)+'% '+(rows*100)+'%';
+ el.style.backgroundPosition=(cols===1?0:col*100/(cols-1))+'% '+(rows===1?0:row*100/(rows-1))+'%';
+ el.setAttribute('role','img');el.setAttribute('aria-label',description);
+}
+function petArt(p,parent,xp=totalXP()){
+ const el=node('div',null,parent,'asset-art'),kind=petKind(p);
+ if(kind==='vehicle'){
+  const v=vehicleDefs[p.species];if(v)applyArt(el,'motor',v[2],v[3],4,2,v[1]);
+  else el.textContent='🚛';
+ }else{
+  const v=speciesDefs[p.species],stage=stageOf(p,xp);
+  if(v)applyArt(el,v[2],stage,v[3],3,4,v[1]+' '+stageLabels[stage]);
+  else el.textContent='🐾';
  }
- if(!pets.length)node('p','Här kommer dina djur att bo.',out,'muted');
+ return el;
+}
+function petWiggle(art){art.classList.remove('pet-bounce');void art.offsetWidth;art.classList.add('pet-bounce')}
+function renderCompanion(){
+ const host=$('homeCompanion');host.replaceChildren();
+ const p=pets.find(p=>p.favorite&&petKind(p)==='animal');
+ host.hidden=!p;$('castleEmblem').hidden=!!p;
+ if(!p)return;
+ const b=button('',host,()=>petWiggle(art),'');
+ const art=petArt(p,b);
+ b.setAttribute('aria-label','Klappa '+petLabel(p));
+ node('strong',petLabel(p),host);
+ node('small',stageLabels[stageOf(p)]+' · Din följeslagare',host);
+}
+function renderPets(){
+ const count=eggsAvailable(),kind=nextEggKind(pets.length),mechanical=kind==='vehicle';
+ $('eggCount').textContent=count?count+' ägg väntar på dig!':'Nästa ägg väntar när du når en ny nivå. Ta det i din egen takt.';
+ $('hatch').disabled=count<=0||busy;
+ $('hatch').textContent=mechanical?'Öppna mekaniskt ägg!':'Kläck ett ägg!';
+ $('eggArt').hidden=count<=0;
+ $('eggType').hidden=count<=0;
+ $('eggType').textContent=mechanical?'Mekaniskt ägg':'Magiskt ägg';
+ applyArt($('eggArt'),'motor',mechanical?3:2,1,4,2,mechanical?'Mekaniskt ägg':'Magiskt ägg');
+ const out=$('pets'),garage=$('garage');out.replaceChildren();garage.replaceChildren();
+ const animal=pets.filter(p=>petKind(p)==='animal'),vehicle=pets.filter(p=>petKind(p)==='vehicle'),xp=totalXP();
+ $('animalCount').textContent=animal.length+' djur';$('vehicleCount').textContent=vehicle.length+' fordon';
+ for(const p of [...animal].sort((a,b)=>Number(b.favorite)-Number(a.favorite)||b.hatched_at.localeCompare(a.hatched_at))){
+  const card=node('article',null,out,'pet'),stage=stageOf(p,xp);
+  const artButton=button('',card,()=>petWiggle(art),'pet-art-button');
+  const art=petArt(p,artButton,xp);artButton.setAttribute('aria-label','Klappa '+petLabel(p));
+  node('strong',petLabel(p),card);
+  node('small',(p.display_name?speciesDefs[p.species]?.[1]+' · ':'')+stageLabels[stage],card,'muted');
+  if(stage<2){
+   const growth=petGrowth(p,xp),target=stage===0?50:150,base=stage===0?0:50;
+   const bar=node('div',null,card,'growth-track'),fill=node('span',null,bar);
+   fill.style.width=Math.max(0,Math.min(100,(growth-base)*100/(target-base)))+'%';
+   bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Utveckling');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',String(target-base));bar.setAttribute('aria-valuenow',String(growth-base));
+   node('small',Math.max(0,target-growth)+' XP till nästa stadie',card,'muted');
+  }else node('small','Fullvuxen!',card,'muted');
+  if(p.favorite)node('span','✦ På startsidan',card,'selected-label');
+  button('Döp djuret',card,()=>openPetName(p));
+  button(p.favorite?'Ta bort från startsidan':'Välj följeslagare',card,()=>choosePet(p.favorite?null:p.id));
+ }
+ if(!animal.length)node('p','Här kommer dina magiska djur att bo.',out,'muted');
+ for(const p of [...vehicle].sort((a,b)=>b.hatched_at.localeCompare(a.hatched_at))){
+  const card=node('article',null,garage,'pet');petArt(p,card,xp);node('strong',petLabel(p),card);
+ }
+ if(!vehicle.length)node('p','Ditt garage väntar på första fordonet. Vart tredje ägg är mekaniskt!',garage,'muted');
+}
+function openPetName(p){
+ if(!actionAllowed('child')||petKind(p)!=='animal')return;
+ editPet=p;notify('');$('petName').value=p.display_name||'';$('petNameDialog').showModal();
+}
+$('petNameForm').onsubmit=e=>{
+ e.preventDefault();if(!actionAllowed('child')||!editPet)return;
+ const name=$('petName').value.trim();if(name.length>40){notify('Namnet får ha högst 40 tecken.');return}
+ action('child',async()=>{check(await db.rpc('junior_name_pet',{p_pet:editPet.id,p_name:name}));$('petNameDialog').close();return 'Namnet sparades.'});
+};
+function choosePet(id){
+ return action('child',async()=>{check(await db.rpc('junior_choose_pet',{p_pet:id}));return id?'Din följeslagare väntar på startsidan!':'Följeslagaren är tillbaka i bostaden.'});
 }
 function renderNotes(){
  const out=$('notes');out.replaceChildren();
@@ -438,7 +561,7 @@ async function action(r,fn){
  if(!actionAllowed(r))return;
  busy=true;notify('Sparar…');
  try{const message=await fn();notify(message||'');await load()}catch(e){notify(safeError(e))}
- finally{busy=false;if(role==='child'&&profile)renderPets()}
+ finally{busy=false;if(role==='child'&&profile){renderPets();renderCompanion()}}
 }
 async function completeQuest(id){
  const q=quests.find(q=>q.id===id);if(!q||!scheduled(q)){notify('Det här uppdraget är inte planerat idag.');renderQuests();return}
@@ -491,7 +614,7 @@ $('routineForm').onsubmit=e=>{
  const t=$('routineTime').value;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t)){notify('Välj en giltig tid.');return}
  action('guardian',async()=>{check(await db.from('junior_profiles').update({routine_switch:t+':00'}).eq('child_id',profile.child_id).select('child_id').single());$('routineDialog').close();return 'Schemat sparades.'});
 };
-for(const [id,value] of [['routineAuto','auto'],['routineMorning','morning'],['routineEvening','evening']])$(id).onclick=()=>{if(role==='child'&&profile){resolveRoutine();routineView=value;renderQuests()}};
+for(const [id,value] of [['routineAuto','auto'],['routineToday','today'],['routineMorning','morning'],['routineEvening','evening']])$(id).onclick=()=>{if(role==='child'&&profile){resolveRoutine();routineView=value;renderQuests()}};
 function openEvent(e=null){
  if(!actionAllowed('guardian'))return;
  notify('');editEvent=e;$('eventDialogTitle').textContent=e?'Redigera händelse':'Ny händelse';
@@ -527,8 +650,17 @@ $('noteForm').onsubmit=e=>{
 };
 function deleteNote(n){if(!actionAllowed('child')||!confirm('Radera anteckningen '+n.title+'?'))return;action('child',async()=>{check(await db.from('junior_notes').delete().eq('id',n.id).eq('child_id',profile.child_id).select('id').single())})}
 $('hatch').onclick=()=>action('child',async()=>{
+ // Only animate after the server confirms the hatch; it has already committed.
  const p=check(await db.rpc('junior_hatch_egg'));
- const s=speciesDefs[p.species]||['✨','Magiskt djur'],out=$('reveal');out.replaceChildren();out.hidden=false;node('div',s[0],out,'animal');node('strong','Du kläckte en '+s[1].toLowerCase()+'!',out);
+ const mechanical=petKind(p)==='vehicle',out=$('reveal'),egg=$('eggArt');
+ egg.classList.add('hatching');
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduced)await new Promise(r=>setTimeout(r,850));
+ egg.classList.remove('hatching');out.replaceChildren();out.hidden=false;
+ petArt(p,out,p.hatch_xp??totalXP());
+ node('strong',mechanical?'Du fick '+petLabel(p)+'!':'Du kläckte en '+petLabel(p).toLowerCase()+'!',out);
+ if(mechanical)node('p','Det nya fordonet väntar i garaget!',out);
+ else node('p','Döp din nya vän i djurens bostad.',out);
 });
 for(const id of ['qIcon','eIcon'])for(const [v,a] of Object.entries(iconDefs)){const opt=node('option',a.join(' '),$(id));opt.value=v}
 $('newQuest').onclick=()=>openQuest();$('newEvent').onclick=()=>openEvent();$('newNote').onclick=()=>openNote();
