@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fn7CkWlKg3p8JnI0MiDXFat59E3brQJmY4TSqci0hZs=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z7XLVo0NhALD59LpmnQAhat9ZBQ/8RjTElYg0tx9mgI=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#183c31">
@@ -75,6 +75,15 @@ dialog form .actions{margin-top:12px}
 #progressHistory{max-height:360px;overflow:auto}
 @media(min-width:660px){nav{left:50%;right:auto;width:min(760px,100%);transform:translateX(-50%);border-radius:18px 18px 0 0}}
 @media(max-width:400px){.grid2{grid-template-columns:1fr}.card{padding:14px}.day{min-height:43px}.brand{font-size:.9rem}}
+
+fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 10px 12px;margin:10px 0}
+fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
+.weekday-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px}
+.weekday-choices label{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:7px 4px;min-height:44px;background:#19362b;border:1px solid #6e8357;border-radius:9px;color:var(--paper)}
+.weekday-choices input[type=checkbox]{width:19px;height:19px;min-height:0;padding:0;accent-color:#e9cf89}
+.routine-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.routine-tabs button{flex:1}
+.routine-tabs button[aria-pressed=true]{color:#20382b;background:#edd096;border-color:#cfa969}
 </style>
 </head>
 <body>
@@ -106,6 +115,7 @@ dialog form .actions{margin-top:12px}
 <div id="guardianHeading" class="card" hidden>
 <h1>Föräldraläge</h1>
 <label>Äventyrare<select id="profileSelect"></select></label>
+<div class="row between"><small id="routineSummary"></small><button class="secondary small" id="editRoutine">⚙️ Schema</button></div>
 </div>
 <section id="homePage" data-page="home">
 <div id="hero" class="card hero" hidden>
@@ -122,7 +132,12 @@ dialog form .actions{margin-top:12px}
 <p id="progressSummary"></p>
 </div>
 <div class="card" id="todayCard" hidden><h2>Idag</h2><div id="todayEvents"></div></div>
-<div class="card"><h2 id="questListHeading">Dina uppdrag</h2><div id="quests"></div></div>
+<div class="card"><h2 id="questListHeading">Dina uppdrag</h2>
+<div id="routineTabs" class="routine-tabs" role="group" aria-label="Visa schema" hidden>
+<button type="button" class="secondary small" id="routineAuto" aria-pressed="true">Nu</button>
+<button type="button" class="secondary small" id="routineMorning" aria-pressed="false">☀️ Morgon</button>
+<button type="button" class="secondary small" id="routineEvening" aria-pressed="false">🌙 Kväll</button>
+</div><div id="quests"></div></div>
 <div id="historyCard" class="card" hidden><h2>Slutförda uppdrag</h2><label>Visa period<select id="historyPeriod"><option value="7">Senaste 7 dagarna</option><option value="30">Senaste 30 dagarna</option><option value="all">Alla</option></select></label><div id="progressHistory"></div></div>
 </section>
 <section id="calendarPage" data-page="calendar" hidden>
@@ -162,11 +177,31 @@ dialog form .actions{margin-top:12px}
 <form id="questForm"><p data-dialog-status role="status" aria-live="polite"></p>
 <label>Uppdrag<input id="qTitle" maxlength="100" required></label>
 <label>Beskrivning<textarea id="qDesc" maxlength="500"></textarea></label>
-<div class="grid2"><label>Upprepning<select id="qRepeat"><option value="daily">Varje dag</option><option value="weekly">Varje vecka (mån–sön)</option><option value="once">En gång</option></select></label>
+<label>Upprepning<select id="qRepeat"><option value="daily">Varje dag</option><option value="fixed">Fasta veckodagar</option><option value="school">Varje vecka (mån–fre)</option><option value="weekly">Varje vecka (mån–sön)</option><option value="weekly_fixed">Varje vecka (valda dagar)</option><option value="once">En gång</option></select></label>
+<fieldset id="qWeekdays" hidden><legend>Välj veckodagar</legend><div class="weekday-choices">
+<label><input type="checkbox" id="qDay1" value="1"> Mån</label>
+<label><input type="checkbox" id="qDay2" value="2"> Tis</label>
+<label><input type="checkbox" id="qDay3" value="3"> Ons</label>
+<label><input type="checkbox" id="qDay4" value="4"> Tor</label>
+<label><input type="checkbox" id="qDay5" value="5"> Fre</label>
+<label><input type="checkbox" id="qDay6" value="6"> Lör</label>
+<label><input type="checkbox" id="qDay7" value="7"> Sön</label></div></fieldset>
+<small id="qRepeatHint"></small>
+<div class="grid2"><label>Schema<select id="qRoutine"><option value="any">Hela dagen</option><option value="morning">Morgon</option><option value="evening">Kväll</option></select></label>
+<label>Ordning i schemat<input id="qOrder" type="number" min="0" max="999" step="1" value="0"></label>
+
 <label>XP<input id="qXp" type="number" min="0" max="100" step="1" required></label>
 <label>Startdatum<input id="qStart" type="date" required></label><label>Bild<select id="qIcon"></select></label></div>
-<small>Veckouppdrag kan slutföras en gång per vecka. XP som redan tjänats in ändras inte vid redigering.</small>
+<small>Ordning: 1 visas först, 0 betyder valfri ordning. Intjänad XP behålls när du redigerar.</small>
 <div class="actions"><button type="submit">Spara uppdrag</button><button type="button" class="secondary" data-close="questDialog">Avbryt</button></div>
+</form>
+</dialog>
+<dialog id="routineDialog">
+<h2>Tidsstyrning av schemat</h2>
+<form id="routineForm"><p data-dialog-status role="status" aria-live="polite"></p>
+<label>Byt från morgon till kväll kl.<input id="routineTime" type="time" required step="60"></label>
+<p class="muted">Morgonschemat visas fram till den här tiden och kvällsschemat därefter. Uppdrag märkta Hela dagen visas alltid. Barnet kan även växla schema själv.</p>
+<div class="actions"><button type="submit">Spara schemat</button><button type="button" class="secondary" data-close="routineDialog">Avbryt</button></div>
 </form>
 </dialog>
 <dialog id="eventDialog">
@@ -193,6 +228,28 @@ const $=id=>document.getElementById(id);
 const iconDefs={star:['⭐','Stjärna'],sun:['☀️','Morgon'],moon:['🌙','Kväll'],book:['📚','Bok'],tooth:['🦷','Tandborstning'],bag:['🎒','Skola'],heart:['💚','Omtanke'],home:['🏠','Hemma'],leaf:['🌿','Natur'],sparkles:['✨','Magi']};
 const speciesDefs={dragon:['🐉','Drake'],fox:['🦊','Räv'],owl:['🦉','Uggla'],unicorn:['🦄','Enhörning'],wolf:['🐺','Varg'],cat:['🐱','Magisk katt'],butterfly:['🦋','Féfjäril'],turtle:['🐢','Sköldpadda']};
 const periods={daily:'Varje dag',weekly:'Varje vecka',once:'En gång'};
+const ALL_DAYS=[1,2,3,4,5,6,7], SCHOOL_DAYS=[1,2,3,4,5];
+const DAY_NAMES=['','mån','tis','ons','tor','fre','lör','sön'];
+const routines={any:'Hela dagen',morning:'Morgon',evening:'Kväll'};
+let routineView='auto', autoContext='';
+const clockFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function weekday(d){return (dateObj(d).getUTCDay()+6)%7+1}
+function daysOf(q){return Array.isArray(q.weekdays)&&q.weekdays.length?[...new Set(q.weekdays.map(Number))].sort((a,b)=>a-b):ALL_DAYS}
+function sameDays(a,b){return a.length===b.length&&a.every((d,i)=>d===b[i])}
+function repetitionChoice(q){const d=daysOf(q);
+ if(q.recurrence==='weekly')return sameDays(d,SCHOOL_DAYS)?'school':sameDays(d,ALL_DAYS)?'weekly':'weekly_fixed';
+ if(q.recurrence==='daily')return sameDays(d,ALL_DAYS)?'daily':'fixed';
+ return 'once';
+}
+function recurrenceLabel(q){const choice=repetitionChoice(q),d=daysOf(q).map(n=>DAY_NAMES[n]).join(', ');
+ return {daily:'Varje dag',fixed:'Varje '+d,school:'Varje vecka (mån–fre)',weekly:'Varje vecka (mån–sön)',weekly_fixed:'En gång/vecka ('+d+')',once:'En gång'}[choice];
+}
+function scheduled(q,d=today()){return q.active&&q.start_on<=d&&(q.recurrence==='once'||daysOf(q).includes(weekday(d)))}
+function switchTime(p=profile){return (p?.routine_switch||'12:00').slice(0,5)}
+function autoRoutine(now=new Date(),p=profile){return clockFormatter.format(now)<switchTime(p)?'morning':'evening'}
+function resolveRoutine(now=new Date()){const slot=autoRoutine(now),key=today()+'|'+slot+'|'+switchTime();if(autoContext!==key){autoContext=key;routineView='auto'}return routineView==='auto'?slot:routineView}
+function questOrder(a,b){return ((a.sort_order||1000)-(b.sort_order||1000))||a.title.localeCompare(b.title,'sv')}
+
 let user=null,role=null,profile=null,profiles=[],quests=[],completions=[],events=[],pets=[],notes=[];
 let booted=false,busy=false,loading=false,version=0,editQuest=null,editEvent=null,editNote=null;
 const swedishDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -206,19 +263,19 @@ let month=today().slice(0,7),selectedDate=today(),page='home';
 const node=(tag,text,parent,className)=>{const n=document.createElement(tag);if(text!=null)n.textContent=String(text);if(className)n.className=className;if(parent)parent.append(n);return n};
 const button=(text,parent,callback,className='secondary small')=>{const b=node('button',text,parent,className);b.type='button';b.onclick=callback;return b};
 const icon=v=>iconDefs[v]?.[0]||'⭐';
-const safeError=e=>({ 'Sign in required':'Logga in igen.', 'Quest unavailable':'Det här uppdraget är inte tillgängligt längre.', 'Child profile required':'Äventyret är inte kopplat till ditt konto.', 'No egg available':'Du har redan kläckt dina tillgängliga ägg.', 'Invalid login credentials':'E-postadressen eller lösenordet stämmer inte.' }[e?.message]||'Något gick inte som planerat. Försök igen.');
+const safeError=e=>({ 'Sign in required':'Logga in igen.', 'Quest unavailable':'Det här uppdraget är inte tillgängligt längre.', 'Quest not scheduled today':'Det här uppdraget är planerat en annan dag.', 'Child profile required':'Äventyret är inte kopplat till ditt konto.', 'No egg available':'Du har redan kläckt dina tillgängliga ägg.', 'Invalid login credentials':'E-postadressen eller lösenordet stämmer inte.' }[e?.message]||'Något gick inte som planerat. Försök igen.');
 function check(result){if(result.error)throw result.error;return result.data}
 function notify(text=''){$('message').textContent=text;for(const e of document.querySelectorAll('[data-dialog-status]'))e.textContent=text}
 function clearPrivate(){
- version++;user=null;role=null;profile=null;profiles=[];quests=[];completions=[];events=[];pets=[];notes=[];
+ version++;user=null;role=null;profile=null;profiles=[];quests=[];completions=[];events=[];pets=[];notes=[];routineView='auto';autoContext='';
  $('app').hidden=true;$('nav').hidden=true;$('unlinked').hidden=true;$('backJournal').hidden=true;
  $('refresh').hidden=true;$('logout').hidden=true;$('login').hidden=true;
  $('profileSelect').replaceChildren();$('reveal').replaceChildren();$('reveal').hidden=true;
  for(const id of ['quests','todayEvents','progressHistory','calendarGrid','dayEvents','pets','notes'])$(id).replaceChildren();
- for(const id of ['welcome','todayText','level','xp','xpNext','eggNotice','progressSummary','eggCount','monthTitle','selectedDateTitle'])$(id).textContent='';
+ for(const id of ['welcome','todayText','level','xp','xpNext','eggNotice','progressSummary','eggCount','monthTitle','selectedDateTitle','routineSummary'])$(id).textContent='';
  $('xpBar').style.width='0%';
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
- for(const id of ['questForm','eventForm','noteForm'])$(id).reset();
+ for(const id of ['questForm','eventForm','noteForm','routineForm'])$(id).reset();
 }
 function resetAccount(){clearPrivate();notify();location.reload()}
 function showPage(p){
@@ -247,7 +304,7 @@ async function load(){
  const token=++version,cid=profile.child_id,uid=user.id,localRole=role;
  try{
   // Recheck the link each time. The server RLS policies are the actual access boundary.
-  const link=check(await db.from('junior_profiles').select('child_id,guardian_id,display_name').eq('child_id',cid).maybeSingle());
+  const link=check(await db.from('junior_profiles').select('child_id,guardian_id,display_name,routine_switch').eq('child_id',cid).maybeSingle());
   if(token!==version||!user||user.id!==uid)return;
   if(!link|| (localRole==='child'?link.child_id!==uid:link.guardian_id!==uid)){clearPrivate();$('logout').hidden=false;$('unlinked').hidden=false;return}
   const [q,c,e,p,n]=await Promise.all([readAll('junior_quests',cid),readAll('junior_completions',cid),readAll('junior_calendar',cid),localRole==='child'?readAll('junior_pets',cid):[],localRole==='child'?readAll('junior_notes',cid):[]]);
@@ -262,7 +319,7 @@ function render(){
  $('app').hidden=false;$('nav').hidden=false;
  $('guardianHeading').hidden=isChild;$('hero').hidden=!isChild;$('guardianQuestHeader').hidden=isChild;
  $('todayCard').hidden=!isChild;$('historyCard').hidden=isChild;$('newEvent').hidden=isChild;
- $('homeNavLabel').textContent=isChild?'Min dag':'Uppdrag';$('questListHeading').textContent=isChild?'Dina uppdrag':'Tilldelade uppdrag';
+ $('homeNavLabel').textContent=isChild?'Min dag':'Uppdrag';$('questListHeading').textContent=isChild?'Dina uppdrag':'Tilldelade uppdrag';$('routineTabs').hidden=!isChild;
  $('backJournal').hidden=isChild;
  document.querySelectorAll('.childOnly').forEach(e=>e.hidden=!isChild);
  if(isChild){
@@ -277,34 +334,47 @@ function render(){
   renderEvents($('todayEvents'),eventsOn(d),false);
   renderPets();renderNotes();
  }else{
-  const available=quests.filter(q=>q.active&&q.start_on<=d),done=available.filter(q=>usedPeriod(q,d)).length;
+  $('routineSummary').textContent='Byter till kvällsschema kl. '+switchTime();
+  const available=quests.filter(q=>scheduled(q,d)),done=available.filter(q=>usedPeriod(q,d)).length;
   $('progressSummary').textContent=done+' av '+available.length+' tillgängliga uppdrag klara just nu. Totalt '+totalXP()+' XP.';
   renderHistory();
  }
  renderQuests();renderCalendar();
 }
+function drawQuest(q,out,d,isChild){
+ const done=usedPeriod(q,d),c=node('article',null,out,'quest'+(done?' done':''));
+ node('span',icon(q.icon),c,'symbol').setAttribute('aria-hidden','true');
+ const body=node('div',null,c,'body');
+ node('strong',q.title,body);
+ if(q.description)node('p',q.description,body,'muted');
+ node('div',q.xp+' XP'+(isChild?'':' · '+recurrenceLabel(q)+' · '+routines[q.routine||'any']),body,'count');
+ node('div',!q.active?'Pausat':q.start_on>d?'Startar '+dateText(q.start_on):done?'✓ Klart!':!scheduled(q,d)?'Inte planerat idag':'Redo för äventyr',body,'status');
+ if(isChild&&!done&&scheduled(q,d))button('✓ Jag är klar!',body,()=>completeQuest(q.id),'');
+ if(!isChild){const a=node('div',null,body,'actions');button('Redigera',a,()=>openQuest(q));button(q.active?'Pausa':'Återuppta',a,()=>toggleQuest(q));}
+}
 function renderQuests(){
  const out=$('quests');out.replaceChildren();
  const d=today(),isChild=role==='child';
- for(const group of ['daily','weekly','once','future','paused']){
-  let list=quests.filter(q=>group==='paused'?!q.active:group==='future'?q.active&&q.start_on>d:q.active&&q.start_on<=d&&q.recurrence===group);
-  if(isChild&&group==='paused')continue;
-  if(!list.length)continue;
-  list.sort((a,b)=>Number(usedPeriod(a,d))-Number(usedPeriod(b,d))||a.title.localeCompare(b.title,'sv'));
-  node('h3',{daily:'Varje dag',weekly:'Den här veckan',once:'Engångsuppdrag',future:'Kommande',paused:'Pausade'}[group],out);
-  for(const q of list){
-   const done=usedPeriod(q,d),c=node('article',null,out,'quest'+(done?' done':''));
-   node('span',icon(q.icon),c,'symbol').setAttribute('aria-hidden','true');
-   const body=node('div',null,c,'body');
-   node('strong',q.title,body);
-   if(q.description)node('p',q.description,body,'muted');
-   node('div',q.xp+' XP · '+periods[q.recurrence],body,'count');
-   node('div',!q.active?'Pausat':q.start_on>d?'Startar '+dateText(q.start_on):done?'✓ Klart!':'Redo för äventyr',body,'status');
-   if(isChild&&!done&&q.active&&q.start_on<=d)button('✓ Jag är klar!',body,()=>completeQuest(q.id),'');
-   if(!isChild){const a=node('div',null,body,'actions');button('Redigera',a,()=>openQuest(q));button(q.active?'Pausa':'Återuppta',a,()=>toggleQuest(q));}
-  }
+ if(isChild){
+  const active=resolveRoutine();
+  $('questListHeading').textContent=active==='morning'?'☀️ Morgonschema':'🌙 Kvällsschema';
+  for(const [id,value] of [['routineAuto','auto'],['routineMorning','morning'],['routineEvening','evening']])$(id).setAttribute('aria-pressed',String(routineView===value));
+  const eligible=quests.filter(q=>scheduled(q,d));
+  const routine=eligible.filter(q=>q.routine===active).sort(questOrder);
+  const anytime=eligible.filter(q=>!q.routine||q.routine==='any').sort(questOrder);
+  for(const q of routine)drawQuest(q,out,d,true);
+  if(anytime.length){if(routine.length)node('h3','Hela dagen',out);for(const q of anytime)drawQuest(q,out,d,true)}
+  if(!out.children.length)node('p','Inga uppdrag i det här schemat. Du kan ta det lugnt!',out,'muted');
+  return;
  }
- if(!out.children.length)node('p',isChild?'Här kommer dina uppdrag att dyka upp.':'Inga uppdrag ännu. Skapa ett när du vill.',out,'muted');
+ for(const group of ['daily','weekly','once','future','paused']){
+  const list=quests.filter(q=>group==='paused'?!q.active:group==='future'?q.active&&q.start_on>d:q.active&&q.start_on<=d&&q.recurrence===group);
+  if(!list.length)continue;
+  list.sort((a,b)=>Number(usedPeriod(a,d))-Number(usedPeriod(b,d))||questOrder(a,b));
+  node('h3',{daily:'Dagliga och fasta dagar',weekly:'Veckouppdrag',once:'Engångsuppdrag',future:'Kommande',paused:'Pausade'}[group],out);
+  for(const q of list)drawQuest(q,out,d,false);
+ }
+ if(!out.children.length)node('p','Inga uppdrag ännu. Skapa ett när du vill.',out,'muted');
 }
 function renderHistory(){
  const out=$('progressHistory');out.replaceChildren();
@@ -371,33 +441,57 @@ async function action(r,fn){
  finally{busy=false;if(role==='child'&&profile)renderPets()}
 }
 async function completeQuest(id){
+ const q=quests.find(q=>q.id===id);if(!q||!scheduled(q)){notify('Det här uppdraget är inte planerat idag.');renderQuests();return}
  await action('child',async()=>{
   const result=check(await db.rpc('junior_complete_quest',{p_quest:id}));
   return result.already_done?'Uppdraget var redan klart!':'Bra jobbat!'+(result.earned_xp?' +'+result.earned_xp+' XP':'');
   // Selected quest completion is entirely server-controlled.
  });
 }
+function updateRepeatControls(){
+ const mode=$('qRepeat').value,custom=['fixed','weekly_fixed'].includes(mode);
+ $('qWeekdays').hidden=!custom;
+ $('qRepeatHint').textContent=({daily:'Ett tillfälle varje dag.',fixed:'Uppdraget kan bli klart en gång per vald dag.',school:'Slutför en gång mellan måndag och fredag.',weekly:'Slutför en gång under veckan (måndag–söndag).',weekly_fixed:'Slutför en gång per vecka, på någon av de valda dagarna.',once:'Slutför en gång; tillgängligt från startdatum.'})[mode]||'';
+}
 function openQuest(q=null){
  if(!actionAllowed('guardian'))return;
  notify('');editQuest=q;$('questDialogTitle').textContent=q?'Redigera uppdrag':'Nytt uppdrag';
- $('qTitle').value=q?.title||'';$('qDesc').value=q?.description||'';$('qRepeat').value=q?.recurrence||'daily';$('qXp').value=q?.xp??10;$('qStart').value=q?.start_on||today();$('qIcon').value=q?.icon||'star';
- $('questDialog').showModal();
+ $('qTitle').value=q?.title||'';$('qDesc').value=q?.description||'';$('qRepeat').value=q?repetitionChoice(q):'daily';$('qXp').value=q?.xp??10;$('qStart').value=q?.start_on||today();$('qIcon').value=q?.icon||'star';
+ $('qRoutine').value=q?.routine||'any';$('qOrder').value=q?.sort_order??0;
+ const ds=q?daysOf(q):SCHOOL_DAYS;for(const day of ALL_DAYS)$('qDay'+day).checked=ds.includes(day);
+ updateRepeatControls();$('questDialog').showModal();
 }
+$('qRepeat').onchange=updateRepeatControls;
 async function toggleQuest(q){
  if(!actionAllowed('guardian'))return;
  await action('guardian',async()=>{check(await db.from('junior_quests').update({active:!q.active}).eq('id',q.id).eq('child_id',profile.child_id).select('id').single())});
 }
 $('questForm').onsubmit=e=>{
  e.preventDefault();if(!actionAllowed('guardian'))return;
- const title=$('qTitle').value.trim(),xp=Number($('qXp').value);
+ const title=$('qTitle').value.trim(),xp=Number($('qXp').value),sort_order=Number($('qOrder').value||0);
  if(!title||!Number.isInteger(xp)||xp<0||xp>100){notify('Ange ett namn och XP mellan 0 och 100.');return}
- const payload={title,description:$('qDesc').value,recurrence:$('qRepeat').value,xp,icon:$('qIcon').value,start_on:$('qStart').value};
+ const mode=$('qRepeat').value;
+ const weekdays=mode==='school'?SCHOOL_DAYS:['fixed','weekly_fixed'].includes(mode)?ALL_DAYS.filter(day=>$('qDay'+day).checked):ALL_DAYS;
+ if(!weekdays.length){notify('Välj minst en veckodag.');return}
+ if(!Number.isInteger(sort_order)||sort_order<0||sort_order>999){notify('Ordning ska vara ett heltal mellan 0 och 999.');return}
+ const recurrence=mode==='once'?'once':['school','weekly','weekly_fixed'].includes(mode)?'weekly':'daily';
+ const payload={title,description:$('qDesc').value,recurrence,weekdays,routine:$('qRoutine').value,sort_order,xp,icon:$('qIcon').value,start_on:$('qStart').value};
  action('guardian',async()=>{
   if(editQuest)check(await db.from('junior_quests').update(payload).eq('id',editQuest.id).eq('child_id',profile.child_id).select('id').single());
   else check(await db.from('junior_quests').insert({...payload,child_id:profile.child_id,active:true}).select('id').single());
   $('questDialog').close();
  });
 };
+$('editRoutine').onclick=()=>{
+ if(!actionAllowed('guardian'))return;
+ notify('');$('routineTime').value=switchTime();$('routineDialog').showModal();
+};
+$('routineForm').onsubmit=e=>{
+ e.preventDefault();if(!actionAllowed('guardian'))return;
+ const t=$('routineTime').value;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t)){notify('Välj en giltig tid.');return}
+ action('guardian',async()=>{check(await db.from('junior_profiles').update({routine_switch:t+':00'}).eq('child_id',profile.child_id).select('child_id').single());$('routineDialog').close();return 'Schemat sparades.'});
+};
+for(const [id,value] of [['routineAuto','auto'],['routineMorning','morning'],['routineEvening','evening']])$(id).onclick=()=>{if(role==='child'&&profile){resolveRoutine();routineView=value;renderQuests()}};
 function openEvent(e=null){
  if(!actionAllowed('guardian'))return;
  notify('');editEvent=e;$('eventDialogTitle').textContent=e?'Redigera händelse':'Ny händelse';
@@ -446,13 +540,18 @@ $('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1)
 $('profileSelect').onchange=async()=>{
  if(busy||loading){$('profileSelect').value=profile.child_id;return}
  const next=profiles.find(p=>p.child_id===$('profileSelect').value);if(!next)return;
- $('app').hidden=true;profile=next;quests=[];completions=[];events=[];pets=[];notes=[];await load();
+ $('app').hidden=true;profile=next;quests=[];completions=[];events=[];pets=[];notes=[];routineView='auto';autoContext='';await load();
 };
 $('refresh').onclick=()=>{if(!busy&&!document.querySelector('dialog[open]'))load()};
 function refreshOnReturn(){if(profile&&!busy&&!loading&&!document.hidden&&!document.querySelector('dialog[open]'))load()}
 document.addEventListener('visibilitychange',refreshOnReturn);
 window.addEventListener('focus',refreshOnReturn);
 setInterval(refreshOnReturn,30000);
+// Local clock change is instant even when a refresh is waiting for the network.
+function checkClock(){if(role==='child'&&profile&&!busy&&!document.hidden&&page==='home'){const prev=autoContext;resolveRoutine();if(prev!==autoContext)renderQuests()}}
+setInterval(checkClock,10000);
+document.addEventListener('visibilitychange',checkClock);
+window.addEventListener('focus',checkClock);
 window.addEventListener('pageshow',e=>{if(e.persisted)resetAccount()});
 $('loginForm').onsubmit=async e=>{
  e.preventDefault();if(busy)return;busy=true;notify('Loggar in…');
@@ -467,7 +566,7 @@ async function boot(){
   const verified=check(await db.auth.getUser()).user,latest=check(await db.auth.getSession()).session;
   if(!latest||latest.user.id!==verified.id){resetAccount();return}
   user=verified;booted=true;$('logout').hidden=false;
-  profiles=check(await db.from('junior_profiles').select('child_id,guardian_id,display_name'));
+  profiles=check(await db.from('junior_profiles').select('child_id,guardian_id,display_name,routine_switch'));
   // An admin-created link cannot have both roles; defensively favour child-only.
   const child=profiles.find(p=>p.child_id===user.id);
   if(child){role='child';profile=child;}
