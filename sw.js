@@ -1,4 +1,4 @@
-// Adventurer's Journal v0.9.7 - network-only, no private data cached.
+// Adventurer's Journal v0.9.8.1 - network-only, no private data cached.
 self.addEventListener('fetch',()=>{});
 self.addEventListener('notificationclick',event=>{
  event.notification.close();

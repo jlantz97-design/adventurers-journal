@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BaplNsIjf++lb23vL5eN0aWqQS6xx2Ndz5E0HkljBHk=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rqO4OiNYZpWhT3Bd2yp5Yw0D5YyDJ8YG5uQZ/nBhtxQ=' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://agraqmhgqgaflgpfqnql.supabase.co wss://agraqmhgqgaflgpfqnql.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#183c31">
@@ -123,6 +123,8 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 .raven-nav{position:relative}nav button{min-width:0}nav .raven-nav .nav-icon{font-size:1.5rem}.raven-badge[hidden]{display:none}
 .raven-status{margin:0 0 8px;color:#ffdf92;font-size:.9rem}.raven-status:empty{display:none}
 @media(max-width:380px){nav button{font-size:.69rem}.raven-quick button{font-size:.86rem}}
+
+#ravenNavLabel{max-width:100%;overflow-wrap:anywhere;font-size:.73rem;line-height:1.15}
 </style>
 </head>
 <body>
@@ -154,7 +156,7 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <div id="guardianHeading" class="card" hidden>
 <h1>Föräldraläge</h1>
 <label>Äventyrare<select id="profileSelect"></select></label>
-<div class="row between"><small id="routineSummary"></small><button class="secondary small" id="editRoutine">⚙️ Schema</button><button class="secondary small" id="ravenSettingsButton">🔔 Aviseringar</button></div>
+<div class="row between"><small id="routineSummary"></small><button class="secondary small" id="editRoutine">⚙️ Schema</button><button class="secondary small" id="ravenSettingsButton">🔔 Post &amp; aviseringar</button></div>
 </div>
 <section id="homePage" data-page="home">
 <div id="hero" class="card hero" hidden>
@@ -176,7 +178,7 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <div class="card"><h2 id="questListHeading">Dina uppdrag</h2>
 <div id="routineTabs" class="routine-tabs" role="group" aria-label="Visa schema" hidden>
 <button type="button" class="secondary small" id="routineAuto" aria-label="Automatiskt schema" aria-pressed="true">Auto</button>
-<button type="button" class="secondary small" id="routineToday" aria-pressed="false">Idag</button>
+<button type="button" class="secondary small" id="routineToday" aria-pressed="false">Alla</button>
 <button type="button" class="secondary small" id="routineMorning" aria-pressed="false">☀️ Morgon</button>
 <button type="button" class="secondary small" id="routineEvening" aria-pressed="false">🌙 Kväll</button>
 </div><div id="quests"></div></div>
@@ -210,13 +212,13 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 </div>
 </section>
 <section id="ravenPage" data-page="raven" hidden>
-<div class="card raven-card"><div class="row between"><h1>🪶 Korpposten</h1><button type="button" class="secondary small" id="ravenRefresh">↻ Uppdatera</button></div>
+<div class="card raven-card"><div class="row between"><h1 id="ravenTitle">🪶 Korpposten</h1><button type="button" class="secondary small" id="ravenRefresh">↻ Uppdatera</button></div>
 <p id="ravenAddress" class="muted"></p><p id="ravenConnection" role="status" class="raven-status"></p>
 <div class="raven-quick" id="ravenQuick" aria-label="Snabbmeddelanden"></div>
-<form id="ravenSendForm"><label>Skriv ett brev<textarea id="ravenBody" rows="2" maxlength="500" required placeholder="Skriv här…"></textarea></label><div class="raven-send"><button id="ravenSend" type="submit">✉️ Skicka</button></div></form>
+<form id="ravenSendForm"><label><span id="ravenComposeLabel">Skriv ett brev</span><textarea id="ravenBody" rows="2" maxlength="500" required placeholder="Skriv här…"></textarea></label><div class="raven-send"><button id="ravenSend" type="submit">✉️ Skicka</button></div></form>
 </div>
 <div class="card"><div class="row between"><h2>Påminnelser</h2><button class="secondary small" id="ravenReadAll">Markera allt som läst</button></div><div id="ravenAlerts" class="raven-list"></div></div>
-<div class="card"><h2>Brev</h2><div id="ravenMessages" class="raven-list"></div><button id="ravenMore" class="secondary small" hidden>Visa äldre brev</button></div>
+<div class="card"><h2 id="ravenMessagesTitle">Brev</h2><div id="ravenMessages" class="raven-list"></div><button id="ravenMore" class="secondary small" hidden>Visa äldre brev</button></div>
 <div class="card"><button class="secondary small" id="ravenDevice" type="button">🔔 Enhetsaviseringar</button><p class="muted" id="ravenDeviceStatus"></p><small>Aviseringar medan Junior är öppet. Inkorgen sparas även när du stänger appen. Ingen bakgrundspush i denna version. Inte för akuta meddelanden.</small></div>
 </section>
 </main>
@@ -224,7 +226,7 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <button data-go="home" class="active"><span class="nav-icon" aria-hidden="true">⚔️</span><span id="homeNavLabel">Min dag</span></button>
 <button data-go="calendar"><span class="nav-icon" aria-hidden="true">📅</span>Kalender</button>
 <button data-go="pets" class="childOnly"><span class="nav-icon" aria-hidden="true">🐉</span>Djur</button>
-<button data-go="raven" class="raven-nav"><span class="nav-icon" aria-hidden="true">🪶</span><span>Brev <span id="ravenBadge" class="raven-badge" hidden></span></span></button>
+<button data-go="raven" class="raven-nav"><span class="nav-icon" id="ravenNavIcon" aria-hidden="true">🪶</span><span><span id="ravenNavLabel">Korpposten</span> <span id="ravenBadge" class="raven-badge" hidden></span></span></button>
 <button data-go="notes" class="childOnly"><span class="nav-icon" aria-hidden="true">📖</span>Anteckningar</button>
 </nav>
 <dialog id="questDialog">
@@ -254,8 +256,11 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <dialog id="routineDialog">
 <h2>Tidsstyrning av schemat</h2>
 <form id="routineForm"><p data-dialog-status role="status" aria-live="polite"></p>
-<label>Byt från morgon till kväll kl.<input id="routineTime" type="time" required step="60"></label>
-<p class="muted">Morgonschemat visas fram till den här tiden och kvällsschemat därefter. Uppdrag märkta Hela dagen visas alltid. Barnet kan även växla schema själv.</p>
+<h3>☀️ Morgonschema</h3>
+<div class="grid2"><label>Från<input id="routineMorningStart" type="time" required step="60"></label><label>Till<input id="routineMorningEnd" type="time" required step="60"></label></div>
+<h3>🌙 Kvällsschema</h3>
+<div class="grid2"><label>Från<input id="routineEveningStart" type="time" required step="60"></label><label>Till<input id="routineEveningEnd" type="time" required step="60"></label></div>
+<p class="muted">När ingen rutin är aktiv visas bara uppdrag märkta Hela dagen. Barnet kan alltid välja Morgon, Kväll eller Alla manuellt. Tiderna gäller i svensk tid. Inga uppdrag försvinner och inga XP går förlorade.</p>
 <div class="actions"><button type="submit">Spara schemat</button><button type="button" class="secondary" data-close="routineDialog">Avbryt</button></div>
 </form>
 </dialog>
@@ -270,9 +275,9 @@ fieldset legend{color:var(--gold);font-weight:600;padding:0 6px}
 <div class="actions"><button type="submit">Spara händelse</button><button class="secondary" type="button" data-close="eventDialog">Avbryt</button></div>
 </form>
 </dialog>
-<dialog id="ravenSettingsDialog"><h2>Aviseringar och tysta timmar</h2>
+<dialog id="ravenSettingsDialog"><h2>Post, aviseringar och tysta timmar</h2>
 <form id="ravenSettingsForm"><p data-dialog-status role="status" aria-live="polite"></p>
-<h3>Föräldraaviseringar</h3>
+<label>Namn på meddelandefunktionen<select id="rNameMode"><option value="fantasy">Korpposten</option><option value="plain">Meddelanden</option></select></label><h3>Föräldraaviseringar</h3>
 <label class="raven-check"><input type="checkbox" id="rCompletion"> Slutförda uppdrag</label>
 <label class="raven-check"><input type="checkbox" id="rGuardianCalendar"> Kalenderpåminnelser</label>
 <h3>Barnets påminnelser</h3>
@@ -335,17 +340,22 @@ function recurrenceLabel(q){const choice=repetitionChoice(q),d=daysOf(q).map(n=>
  return {daily:'Varje dag',fixed:'Varje '+d,school:'Varje vecka (mån–fre)',weekly:'Varje vecka (mån–sön)',weekly_fixed:'En gång/vecka ('+d+')',once:'En gång'}[choice];
 }
 function scheduled(q,d=today()){return q.active&&q.start_on<=d&&(q.recurrence==='once'||daysOf(q).includes(weekday(d)))}
-function switchTime(p=profile){return (p?.routine_switch||'12:00').slice(0,5)}
-function autoRoutine(now=new Date(),p=profile){return clockFormatter.format(now)<switchTime(p)?'morning':'evening'}
-function resolveRoutine(now=new Date()){const slot=autoRoutine(now),key=today()+'|'+slot+'|'+switchTime();if(autoContext!==key){autoContext=key;routineView='auto'}return routineView==='auto'?slot:routineView}
+const routineDefaults={morning_start:'05:00',morning_end:'09:00',evening_start:'17:00',evening_end:'20:00'};
+const routineKeys=Object.keys(routineDefaults);
+const validTime=t=>typeof t==='string'&&/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t);
+function validWindows(w){return routineKeys.every(k=>validTime(w[k]))&&w.morning_start<w.morning_end&&w.morning_end<=w.evening_start&&w.evening_start<w.evening_end}
+function routineWindows(p=profile){const w=Object.fromEntries(routineKeys.map(k=>[k,String(p?.[k]||routineDefaults[k]).slice(0,5)]));return validWindows(w)?w:{...routineDefaults}}
+function autoRoutine(now=new Date(),p=profile){const t=clockFormatter.format(now),w=routineWindows(p);return t>=w.morning_start&&t<w.morning_end?'morning':t>=w.evening_start&&t<w.evening_end?'evening':'any'}
+function resolveRoutine(now=new Date()){const slot=autoRoutine(now),key=today(now)+'|'+slot+'|'+Object.values(routineWindows()).join('|');if(autoContext!==key){autoContext=key;routineView='auto'}return routineView==='auto'?slot:routineView}
+function routineSummary(p=profile){const w=routineWindows(p);return 'Morgon '+w.morning_start+'–'+w.morning_end+' · Kväll '+w.evening_start+'–'+w.evening_end}
 function questOrder(a,b){return ((a.sort_order||1000)-(b.sort_order||1000))||a.title.localeCompare(b.title,'sv')}
 
 let user=null,role=null,profile=null,profiles=[],quests=[],completions=[],events=[],pets=[],notes=[];
 let booted=false,busy=false,loading=false,version=0,editQuest=null,editEvent=null,editNote=null;
-const ravenFields='child_id,guardian_id,display_name,routine_switch,raven_completion_alerts,raven_guardian_calendar,raven_child_calendar,raven_child_quests,raven_quiet_child,raven_quiet_child_from,raven_quiet_child_to,raven_quiet_guardian,raven_quiet_guardian_from,raven_quiet_guardian_to';
+const ravenFields='child_id,guardian_id,display_name,routine_switch,morning_start,morning_end,evening_start,evening_end,raven_completion_alerts,raven_guardian_calendar,raven_child_calendar,raven_child_quests,raven_quiet_child,raven_quiet_child_from,raven_quiet_child_to,raven_quiet_guardian,raven_quiet_guardian_from,raven_quiet_guardian_to,raven_label_mode';
 let ravenMail=[],ravenSeen=new Set(),ravenReady=false,ravenHealthy=false,ravenLimit=50;
 const swedishDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit'});
-const today=()=>{const p=Object.fromEntries(swedishDate.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
+const today=(now=new Date())=>{const p=Object.fromEntries(swedishDate.formatToParts(now).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const dateObj=s=>new Date(s+'T12:00:00Z');
 const iso=d=>d.toISOString().slice(0,10);
 function shiftDate(s,n){const d=dateObj(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
@@ -429,7 +439,7 @@ function render(){
   renderEvents($('todayEvents'),eventsOn(d),false);
   renderPets();renderNotes();renderCompanion();
  }else{
-  $('routineSummary').textContent='Byter till kvällsschema kl. '+switchTime();
+  $('routineSummary').textContent=routineSummary();
   const available=quests.filter(q=>scheduled(q,d)),done=available.filter(q=>usedPeriod(q,d)).length;
   $('progressSummary').textContent=done+' av '+available.length+' tillgängliga uppdrag klara just nu. Totalt '+totalXP()+' XP.';
   renderHistory();
@@ -453,7 +463,7 @@ function renderQuests(){
  const d=today(),isChild=role==='child';
  if(isChild){
   const active=resolveRoutine();
-  $('questListHeading').textContent=active==='today'?'Idag':active==='morning'?'☀️ Morgonschema':'🌙 Kvällsschema';
+  $('questListHeading').textContent=({today:'Alla dagens uppdrag',morning:'☀️ Morgonschema',evening:'🌙 Kvällsschema',any:'Hela dagen'})[active];
   for(const [id,value] of [['routineAuto','auto'],['routineToday','today'],['routineMorning','morning'],['routineEvening','evening']])$(id).setAttribute('aria-pressed',String(routineView===value));
   const eligible=quests.filter(q=>scheduled(q,d));
   if(active==='today'){
@@ -461,6 +471,8 @@ function renderQuests(){
     const list=eligible.filter(q=>(q.routine||'any')===slot).sort(questOrder);
     if(list.length){node('h3',routines[slot],out);for(const q of list)drawQuest(q,out,d,true)}
    }
+  }else if(active==='any'){
+   for(const q of eligible.filter(q=>!q.routine||q.routine==='any').sort(questOrder))drawQuest(q,out,d,true);
   }else{
    const routine=eligible.filter(q=>q.routine===active).sort(questOrder);
    const anytime=eligible.filter(q=>!q.routine||q.routine==='any').sort(questOrder);
@@ -671,14 +683,17 @@ $('questForm').onsubmit=e=>{
   $('questDialog').close();
  });
 };
+const routineInputIds={morning_start:'routineMorningStart',morning_end:'routineMorningEnd',evening_start:'routineEveningStart',evening_end:'routineEveningEnd'};
 $('editRoutine').onclick=()=>{
  if(!actionAllowed('guardian'))return;
- notify('');$('routineTime').value=switchTime();$('routineDialog').showModal();
+ notify('');const w=routineWindows();for(const k of routineKeys)$(routineInputIds[k]).value=w[k];$('routineDialog').showModal();
 };
 $('routineForm').onsubmit=e=>{
  e.preventDefault();if(!actionAllowed('guardian'))return;
- const t=$('routineTime').value;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(t)){notify('Välj en giltig tid.');return}
- action('guardian',async()=>{check(await db.from('junior_profiles').update({routine_switch:t+':00'}).eq('child_id',profile.child_id).select('child_id').single());$('routineDialog').close();return 'Schemat sparades.'});
+ const w=Object.fromEntries(routineKeys.map(k=>[k,$(routineInputIds[k]).value]));
+ if(!validWindows(w)){notify('Välj giltiga start- och sluttider. Morgon och kväll får inte överlappa.');return}
+ const payload=Object.fromEntries(routineKeys.map(k=>[k,w[k]+':00']));
+ action('guardian',async()=>{check(await db.from('junior_profiles').update(payload).eq('child_id',profile.child_id).select('child_id').single());$('routineDialog').close();return 'Schemat sparades.'});
 };
 for(const [id,value] of [['routineAuto','auto'],['routineToday','today'],['routineMorning','morning'],['routineEvening','evening']])$(id).onclick=()=>{if(role==='child'&&profile){resolveRoutine();routineView=value;renderQuests()}};
 function openEvent(e=null){
@@ -755,7 +770,7 @@ function renderRavenDevice(){
  const supported=typeof Notification!=='undefined'&&'serviceWorker' in navigator;
  $('ravenDevice').disabled=!supported||!user;
  $('ravenDevice').textContent=ravenDeviceOn()?'🔕 Stäng av enhetsaviseringar':'🔔 Aktivera enhetsaviseringar';
- $('ravenDeviceStatus').textContent=!supported?'Den här webbläsaren stöder inte enhetsaviseringar. Korpposten fungerar ändå.':ravenDeviceOn()?'På för det här kontot på den här enheten.': 'Av för det här kontot på den här enheten.';
+ $('ravenDeviceStatus').textContent=!supported?'Den här webbläsaren stöder inte enhetsaviseringar. Inkorgen fungerar ändå.':ravenDeviceOn()?'På för det här kontot på den här enheten.': 'Av för det här kontot på den här enheten.';
 }
 $('ravenDevice').onclick=async()=>{
  if(!user||!profile||typeof Notification==='undefined')return;
@@ -773,13 +788,13 @@ $('ravenDevice').onclick=async()=>{
 };
 async function ravenAnnounce(incoming,token,uid,cid){
  if(!incoming.length||ravenQuiet()||document.hidden||!ravenContext(token,uid,cid))return;
- $('ravenLive').textContent=incoming.length===1?'📬 Nytt i Korpposten!':'📬 '+incoming.length+' nya brev eller påminnelser!';
+ $('ravenLive').textContent=incoming.length===1?'📬 Nytt i '+ravenName()+'!':'📬 '+incoming.length+(ravenPlain()?' nya meddelanden eller påminnelser!':' nya brev eller påminnelser!');
  if(!ravenDeviceOn())return;
  try{
   const reg=await navigator.serviceWorker.getRegistration();
   if(!reg?.active||!ravenContext(token,uid,cid)||!ravenDeviceOn()||ravenQuiet())return;
   // Deliberately generic: no child name, task or message content on lock screen.
-  await reg.showNotification('Korpposten',{body:'Du har ett nytt brev eller en påminnelse i Junior.',tag:'junior-raven-'+incoming[0].id,icon:'journal-icon-192.png'});
+  await reg.showNotification(ravenName(),{body:ravenPlain()?'Du har ett nytt meddelande eller en påminnelse i Junior.':'Du har ett nytt brev eller en påminnelse i Junior.',tag:'junior-raven-'+incoming[0].id,icon:'journal-icon-192.png'});
  }catch{/* Inbox remains the source of truth even if device notifications fail. */}
 }
 function clearRaven(){
@@ -788,15 +803,18 @@ function clearRaven(){
  for(const id of ['ravenBody','ravenAddress','ravenConnection','ravenLive','ravenBadge','ravenDeviceStatus'])$(id).textContent='';
  $('ravenBody').value='';$('ravenBadge').hidden=true;$('ravenHome').hidden=true;$('ravenMore').hidden=true;
 }
+function ravenPlain(){return profile?.raven_label_mode==='plain'}
+function ravenName(){return ravenPlain()?'Meddelanden':'Korpposten'}
 function renderRaven(){
  if(!user||!profile)return;
- $('ravenAddress').textContent=role==='child'?'Brev till din förälder':'Brev till '+profile.display_name;
+ const name=ravenName(),plain=ravenPlain();$('ravenTitle').textContent=(plain?'💬 ':'🪶 ')+name;$('ravenNavLabel').textContent=name;$('ravenNavIcon').textContent=plain?'💬':'🪶';$('ravenComposeLabel').textContent=plain?'Skriv ett meddelande':'Skriv ett brev';$('ravenMessagesTitle').textContent=plain?'Meddelanden':'Brev';$('ravenMore').textContent=plain?'Visa äldre meddelanden':'Visa äldre brev';
+ $('ravenAddress').textContent=(plain?'Meddelanden till ':'Brev till ')+(role==='child'?'din förälder':profile.display_name);
  const unread=ravenUnread(),n=unread.length;
  $('ravenBadge').hidden=n===0;$('ravenBadge').textContent=n>99?'99+':String(n);if(!n)$('ravenLive').textContent='';
- $('ravenHome').hidden=false;$('ravenHomeButton').textContent=n?'📬 '+n+' olästa i Korpposten':'📬 Brev och påminnelser';
+ $('ravenHome').hidden=false;$('ravenHomeButton').textContent=n?'📬 '+n+' olästa · '+name:(plain?'💬 Meddelanden och påminnelser':'📬 Brev och påminnelser');
  $('ravenReadAll').disabled=n===0||busy||!ravenReady||!ravenHealthy;
- if(!ravenReady){$('ravenConnection').textContent=ravenHealthy?'Ansluter till Korpposten…':($('ravenConnection').textContent||'Ansluter till Korpposten…');$('ravenSend').disabled=true;return}
- $('ravenConnection').textContent=ravenHealthy?'':'Korpposten kunde inte uppdateras. Försök igen.';$('ravenSend').disabled=busy||!ravenHealthy;
+ if(!ravenReady){$('ravenConnection').textContent=ravenHealthy?'Ansluter…':($('ravenConnection').textContent||'Ansluter…');$('ravenSend').disabled=true;return}
+ $('ravenConnection').textContent=ravenHealthy?'':'Inkorgen kunde inte uppdateras. Försök igen.';$('ravenSend').disabled=busy||!ravenHealthy;
  const quick=$('ravenQuick');quick.replaceChildren();
  for(const code of (role==='child'?['help','done','question','love','okay','thanks']:['goodjob','soon','okay','love','help','thanks'])){
   const [em,label]=ravenQuickDefs[code],b=button(em+' '+label,quick,()=>sendRaven('',code),'');b.disabled=busy||!ravenHealthy;
@@ -817,7 +835,7 @@ function renderRaven(){
  for(const m of alerts.filter((m,i)=>i<20||!m.read_at))renderRow(m,alertHost);
  if(!alerts.length)node('p','Inga påminnelser just nu.',alertHost,'muted');
  for(const m of messages.filter((m,i)=>i<ravenLimit||(m.recipient_id===user.id&&!m.read_at)))renderRow(m,msgHost);
- if(!messages.length)node('p','Här hamnar dina brev.',msgHost,'muted');
+ if(!messages.length)node('p',plain?'Här hamnar dina meddelanden.':'Här hamnar dina brev.',msgHost,'muted');
  $('ravenMore').hidden=messages.length<=ravenLimit;
  renderRavenDevice();
 }
@@ -834,7 +852,7 @@ async function refreshRaven(token,uid,cid){
   renderRaven();
   // First open still shows unread badges; no flood of device notifications.
   if(wasReady)await ravenAnnounce(incoming,token,uid,cid);
- }catch(e){if(ravenContext(token,uid,cid)){ravenHealthy=false;$('ravenConnection').textContent='Korpposten kunde inte uppdateras. Försök igen.';renderRaven();}}
+ }catch(e){if(ravenContext(token,uid,cid)){ravenHealthy=false;$('ravenConnection').textContent='Inkorgen kunde inte uppdateras. Försök igen.';renderRaven();}}
 }
 async function sendRaven(body,quick=null){
  if(!actionAllowed(role)||!ravenReady||!ravenHealthy||!['child','guardian'].includes(role))return;
@@ -862,11 +880,11 @@ $('ravenSettingsButton').onclick=()=>{
  if(!actionAllowed('guardian'))return;
  for(const [id,key] of Object.entries(ravenPrefMap))$(id).checked=!!profile[key];
  for(const [id,key] of Object.entries(ravenTimeMap))$(id).value=(profile[key]||'07:00').slice(0,5);
- notify('');$('ravenSettingsDialog').showModal();
+ $('rNameMode').value=ravenPlain()?'plain':'fantasy';notify('');$('ravenSettingsDialog').showModal();
 };
 $('ravenSettingsForm').onsubmit=e=>{
  e.preventDefault();if(!actionAllowed('guardian'))return;
- const payload={};for(const [id,key] of Object.entries(ravenPrefMap))payload[key]=!!$(id).checked;
+ const payload={raven_label_mode:$('rNameMode').value==='plain'?'plain':'fantasy'};for(const [id,key] of Object.entries(ravenPrefMap))payload[key]=!!$(id).checked;
  for(const [id,key] of Object.entries(ravenTimeMap)){
   const val=$(id).value;if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(val)){notify('Välj giltiga tider för tysta timmar.');return}payload[key]=val;
  }
